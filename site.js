@@ -1,8 +1,8 @@
 'use strict';
 
-// Adapt this guard when replacing the counter. Preserve any work in progress.
+// Vehicle inputs are continuously saved to localStorage, so reloading preserves user state.
 function canApplyUpdate() {
-  return count === 0;
+  return true;
 }
 
 const fromWebApps = (typeof window !== 'undefined' && window.__fromWebApps === true) ||

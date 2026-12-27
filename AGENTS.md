@@ -22,4 +22,7 @@
 
 ## 本專案特有需求
 
-由接手 AI 依需求填入。
+- **地區分類**：**(A) 類硬法規地區限定**，`data-region="BE"`（Belgium），依 Art. 36 §2 WIB 92（FOD Financiën / SPF Finances）計算比利時公司車 VAA / ATN 福利稅。
+- **語系政策**：`v001 · Beta` 期採雙語 `[nl, en]`（首選不支援回退 `en`），`#language` 收折進「？」頂端（R127）；`tools/directory-names.json` 已填齊全部 18 語系並標註 Belgium / 比利時。正式摘除 `Beta` 前須補齊全 18 語系 UI。
+- **法規維護**：純邏輯檔 `calc.js` 導出 `LAW_META`（`region: 'BE'`、`taxYear: '2025-2026'`、`reviewDue: '2027-01-01'`）；系統日期超過 `reviewDue` 時顯示低調黃條但仍開放試算。
+- **計算基準**：金額全以整數歐分運算、CO₂ 百分比以千分比整數運算（4.0%–18.0%）、車齡折舊月份與按日比例以 `Date.UTC()` 計算免受 DST 影響。

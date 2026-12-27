@@ -1,6 +1,13 @@
-# be-atn-car
+# BE Company Car VAA/ATN
 
-A starter counter for iPhone, iPad, Android phones and tablets, and desktop browsers. Press + or − to count. Clear resets the value. The count is kept in memory.
+Offline calculator for Belgium's company car Benefit-in-Kind (**VAA / Voordeel Alle Aard** in Dutch, **ATN / Avantage de Toute Nature** in French) under Art. 36 §2 WIB 92 for income years **2025 and 2026**.
+
+- **Formula**: `Catalogue Value × Age Coefficient (100% down to 70% at −6%/yr per started month) × 6/7 × CO₂% (4.0% EV floor to 18.0% max)`
+- **Official Parameters**:
+  - **2026**: Reference CO₂ = `70 g/km` (Petrol/PHEV/LPG/CNG), `58 g/km` (Diesel); Legal minimum = `€1,690/yr`
+  - **2025**: Reference CO₂ = `71 g/km` (Petrol/PHEV/LPG/CNG), `59 g/km` (Diesel); Legal minimum = `€1,650/yr`
+- **Features**: Integer euro-cent arithmetic, `Date.UTC()` started-month & pro-rata calendar-day calculations, optional personal contribution & fake-hybrid multiplier, 2025 vs 2026 delta comparison, privacy-safe `#` URL sharing, A4 print layout, and 100% local offline execution.
+- **Languages (Beta)**: Dutch (`nl`) and English (`en`), falling back to English for unsupported browser locales. Public directory: [webApps](https://peterkuo.github.io/webApps/).
 
 ## Page views
 
