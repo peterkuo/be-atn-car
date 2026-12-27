@@ -42,3 +42,11 @@
 1. **待 GH 發布員統一建倉與上架**：本機已完成乾淨 `main` 提交並登記 `catalog.mjs`，切勿於個別對話自行跑 `gh repo create` 或卡 `gh-throttle.mjs`。
 2. **實機驗收待補充**：目前已完成無頭雙端實機截圖與 8 關煙霧檢查，待 Pages 上線後可於 iPhone/iPad Safari 與 Android Chrome 補記實機表現與離線單檔安裝測試。
 3. **2027 年初法規更新提醒**：`LAW_META.reviewDue` 設為 `2027-01-01`，屆時需新增 2027 年官方參考 CO₂（汽油 66 / 柴油 55 g/km）與最新最低 VAA 年額。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T18:15:26.589Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/be-atn-car（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/be-atn-car/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs be-atn-car --sync --queue` 投遞至 `webApps` 待合批收錄。
