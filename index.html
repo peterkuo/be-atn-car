@@ -91,9 +91,9 @@
               <label for="catalogInput" class="field-label" data-text="catalogLabel">Catalogue value (incl. VAT &amp; options)</label>
               <div class="input-unit-wrap">
                 <span class="unit-prefix" aria-hidden="true">€</span>
-                <input id="catalogInput" type="number" inputmode="decimal" min="0" max="1000000" step="100" size="1" value="49990" dir="ltr">
+                <input id="catalogInput" type="number" inputmode="decimal" min="0" max="1000000" step="0.01" aria-describedby="catalogLimit" size="1" value="49990" dir="ltr">
               </div>
-              <small class="field-hint" data-text="catalogHint">Official new list price before fleet discounts</small>
+              <small id="catalogLimit" role="alert">€ 0 – 1 000 000</small> <small class="field-hint" data-text="catalogHint">Official new list price before fleet discounts</small>
             </div>
           </div>
 

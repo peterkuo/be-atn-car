@@ -197,7 +197,18 @@ function setMobileTab(tab) {
   el('panelResult').classList.toggle('is-active', !isCalc);
 }
 
+function checkCatalogue() {
+  const input = el('catalogInput');
+  const ok = input.value !== '' && input.validity.valid;
+  input.setAttribute('aria-invalid', String(!ok));
+  el('catalogLimit').textContent = (ok ? '' : currentLang() === 'nl' ? 'Ongeldige prijs. ' : 'Invalid price. ') + '€ 0 – 1 000 000';
+  document.body.classList.toggle('invalid-price', !ok);
+  el('tabResult').disabled = !ok;
+  return ok;
+}
+
 function render() {
+  if (!checkCatalogue()) return;
   const lang = currentLang();
   const t = messages[lang];
   const res = calculateAtn(state);
@@ -474,8 +485,8 @@ for (const b of AGE_BRACKETS) {
 }
 
 el('catalogInput').oninput = () => {
-  const val = Number(el('catalogInput').value);
-  state.catalogEur = Number.isFinite(val) && val >= 0 ? Math.min(1000000, val) : 0;
+  if (!checkCatalogue()) return;
+  state.catalogEur = el('catalogInput').valueAsNumber;
   state.presetId = '';
   saveState();
   render();

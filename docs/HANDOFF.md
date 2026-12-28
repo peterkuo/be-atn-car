@@ -50,3 +50,7 @@
 - **正式網址**：https://peterkuo.github.io/be-atn-car/
 - **發布版號**：v001
 - **公關佇列**：已透過 `publish-app.mjs be-atn-car --sync --queue` 投遞至 `webApps` 待合批收錄。
+
+## v002
+
+車價有效區間 €0 至 €1,000,000。超界時停止輸出與分享，改回有效值即恢復。
