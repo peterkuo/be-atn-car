@@ -54,3 +54,31 @@
 ## v002
 
 車價有效區間 €0 至 €1,000,000。超界時停止輸出與分享，改回有效值即恢復。
+
+## v003（calculator-kit A 軌同位取代，2027-01-01）
+
+- **狀態**：`v003 · Beta`（同位取代完成，已保留 `dcc56ca` 的 `docs/LAW-SPEC.md` 與既有未提交 `BE-ATN-CAR-P2-001` 比較年差額正負號修正，並完成全套硬防線與雙端截圖自評）。
+- **三方基準**：
+  - 線上基準 `origin/main`：`0d36a30`（`v002`，含 `BE-ATN-CAR-P1-001` 車價 €0–€1,000,000 驗證）
+  - 本機既有提交 `HEAD`：`dcc56ca`（`docs/LAW-SPEC.md`，`R0-VERIFIED`）
+  - 本機未提交候選：`v003`（`BE-ATN-CAR-P2-001` `compareLine` 正負號方向修正）→ 完整承接併入本輪 `v003` 發布
+- **架構換代（零功能閹割）**：
+  - 新增 `tools/calculator-kit/descriptor.json`（純 L1 JSON DAG、`be-2025` / `be-2026` 雙規則集、`BigInt` 歐分與 `HALF_UP`）、`tools/oracles/index.json`（17 筆獨立 Oracle，涵蓋 `LAW-SPEC.md` 全部 5 筆 Spot Checks、2025/2026 門檻、PHEV 4.0% 下限、18.0% 上限、fake-hybrid ×2.5、70% 車齡下限、自付額歸零、0% 邊際稅率、按日比例與 €0/€1M 邊界）及官方編譯單庫產物（`calc-kit.js`、`calc-descriptor.js`、`tools/calculator-kit/calculator-kit.lock.json`、`tools/calculator-kit/runtime/*.mjs`、`tools/batch-profile.json`、`tools/batch-probes.mjs`）。
+  - `calc.js` 改為 `CalculatorKit.createCalculatorEngine(CalculatorDescriptor)` 單一真相轉接層，保留完整既有 API 與 `evaluateAtnStrict()`；保留比利時 *elke begonnen maand*（`Date.UTC()`）登記日算齡。
+  - `index.html` 與 `sw.js` 納入 `./calc-kit.js`、`./calc-descriptor.js`；重建 `offline.html`；保留既有 `be-atn-car.state` / `be-atn-car.language` 儲存鍵與 `#fragment` 分享格式。
+  - `app.js` 在 `checkCatalogue()`、`shareBtn`、`copyBtn`、`printBtn` 補齊引擎級 `actionsAllowed` 防護（無效車價全面撤回輸出／分享／複製／列印）。
+  - `style.css` 將 `[hidden] { display: none !important; }` 自 `@media screen` 提升為全域規則，消除 R202 列印外洩警告（`css-print-hidden-guard`）。
+- **Parity Matrix 摘要（18 項）**：15 `preserved`、2 `improved`（`BE-ATN-CAR-P1-001` 引擎級撤回 + R230/Oracle/鎖版單庫自足）、1 `corrected`（`BE-ATN-CAR-P2-001` `compareLine` 正負號方向）、0 `blocked`、0 功能刪除。
+- **驗證結果**：
+  - `check-law-spec.mjs be-atn-car --require-r0-verified`：`R0-VERIFIED`（0 err / 0 warn）
+  - 三方對拍（舊版 `calc.js` × 新版 `calculator-kit` × 獨立 Oracle）：**2,100 / 2,100 組，0 未決差異**（0 legacy diff、0 oracle diff）
+  - 突變測試：**13 / 13 全數擊殺（100%）**（初輪發現缺非 EV 4% 下限 Oracle，已補 `BE-ATN-CAR-PHEV-FLOOR-4PCT` 後達成 100%）
+  - 狀態遷移與回退演練：`v002` 舊儲存 → `v003` 讀寫 → 回退 `v002` 讀取 → 再升 `v003`：**PASS**
+  - `node --test tools/verify.mjs`：**21 / 21 通過**
+  - `verify-calc-app.mjs be-atn-car --require-law-spec --smoke`：**ok: true**（17 Oracles、4 R230 checks、`stability-lint --strict` **0 error / 0 warn**、`stability-smoke` **8/8 gates**）
+  - CDP 多視窗實截圖（`desktop 1280×800`、`mobile 390×844`、`landscape 844×390`、`offline 1280×800`、`print 794×1123`）：全數 `overflow: false`；評審團 2.1 自評 **94 / 100（0 P0 / 0 P1）**，含 R203 最短路徑（預設 EV 實例首屏即見結果、4 鍵車型預設、6 階車齡 1 鍵切換）。
+- **待人工留意／非阻擋註記**：
+  - `reviewDue` 保守維持 `2027-01-01`（與既有 `calc.js` 及 `verify.mjs` 一致，未因換代順延至 `LAW-SPEC.md` 所列 `2027-01-15`）；跨入 2027-01-02 後會依 R130 顯示低調黃條但仍開放試算。
+  - `webapp-kit/tools/regional-inventory.json` 因本對話嚴守不改 `webapp-kit` 共用庫禁令，留待總控統一更新 `be-atn-car` 為已換代狀態。
+  - 跨專案提案：已檢出 `webapp-kit/tools/cdp-capture.mjs` 尚含 Edge 回退候選（R221），已另行投遞 `audit.mjs submit`。
+

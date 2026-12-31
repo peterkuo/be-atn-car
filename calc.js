@@ -1,30 +1,39 @@
 'use strict';
 
-// Belgium Company Car Benefit-in-Kind (ATN / VAA) calculation engine.
-// Legal basis: Art. 36 §2 WIB 92 (Income Tax Code), FPS Finance / FOD Financiën.
-// All monetary amounts are computed in integer EUR cents (1 EUR = 100 cents) to prevent rounding drift.
+// Belgium Company Car Benefit-in-Kind (ATN / VAA) engine adapter.
+// Powered by single-source-of-truth calculator-kit (BigInt exact DAG runtime + calc-descriptor.js).
+// Legal basis: Art. 36 §2 WIB 92 (Income Tax Code), FOD Financiën / SPF Finances.
+
+const _CalcKit = (typeof globalThis !== 'undefined' && globalThis.CalculatorKit)
+  ? globalThis.CalculatorKit
+  : require('./calc-kit.js');
+const _CalcDesc = (typeof globalThis !== 'undefined' && globalThis.CalculatorDescriptor)
+  ? globalThis.CalculatorDescriptor
+  : require('./calc-descriptor.js');
+
+const CALC_ENGINE = _CalcKit.createCalculatorEngine(_CalcDesc);
 
 const LAW_META = Object.freeze({
-  region: 'BE',
-  taxYear: '2025-2026',
-  effectiveFrom: '2025-01-01',
-  reviewDue: '2027-01-01',
-  authority: 'FOD Financiën / SPF Finances (Art. 36 §2 WIB 92)',
-  officialUrl: 'https://financien.belgium.be/nl/ondernemingen/personeel_en_loon/voordelen_van_alle_aard/bedrijfswagens'
+  region: _CalcDesc.LAW_META.region,
+  taxYear: _CalcDesc.LAW_META.taxYear,
+  effectiveFrom: _CalcDesc.LAW_META.effectiveFrom,
+  reviewDue: _CalcDesc.LAW_META.reviewDue,
+  authority: _CalcDesc.LAW_META.authority,
+  officialUrl: _CalcDesc.LAW_META.officialUrl
 });
 
 const TAX_YEARS = Object.freeze({
   2025: Object.freeze({
     year: 2025,
-    refCo2Petrol: 71,
-    refCo2Diesel: 59,
-    minAnnualCents: 165000 // €1,650.00
+    refCo2Petrol: Number(_CalcDesc.params.be2025.yearParams['2025'].refCo2Petrol),
+    refCo2Diesel: Number(_CalcDesc.params.be2025.yearParams['2025'].refCo2Diesel),
+    minAnnualCents: Number(_CalcDesc.params.be2025.yearParams['2025'].minAnnualCents)
   }),
   2026: Object.freeze({
     year: 2026,
-    refCo2Petrol: 70,
-    refCo2Diesel: 58,
-    minAnnualCents: 169000 // €1,690.00
+    refCo2Petrol: Number(_CalcDesc.params.be2026.yearParams['2026'].refCo2Petrol),
+    refCo2Diesel: Number(_CalcDesc.params.be2026.yearParams['2026'].refCo2Diesel),
+    minAnnualCents: Number(_CalcDesc.params.be2026.yearParams['2026'].minAnnualCents)
   })
 });
 
@@ -38,10 +47,10 @@ const AGE_BRACKETS = Object.freeze([
 ]);
 
 const FUEL_TYPES = Object.freeze(['ev', 'petrol', 'diesel']);
-const CO2_MIN_TENTHS = 40;   // 4.0%
-const CO2_BASE_TENTHS = 55;  // 5.5%
-const CO2_MAX_TENTHS = 180;  // 18.0%
-const MAX_CATALOG_CENTS = 100_000_000; // €1,000,000.00
+const CO2_MIN_TENTHS = Number(_CalcDesc.params.be2026.co2MinTenths);   // 4.0%
+const CO2_BASE_TENTHS = Number(_CalcDesc.params.be2026.co2BaseTenths); // 5.5%
+const CO2_MAX_TENTHS = Number(_CalcDesc.params.be2026.co2MaxTenths);   // 18.0%
+const MAX_CATALOG_CENTS = Number(_CalcDesc.params.be2026.maxCatalogCents); // €1,000,000.00
 const MAX_MARGINAL_BPS = 6500; // 65.00%
 
 const PRESETS = Object.freeze({
@@ -101,19 +110,10 @@ function getDaysInYear(year) {
 }
 
 function parseIsoDateUtc(str) {
-  if (typeof str !== 'string') return null;
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str.trim());
-  if (!m) return null;
-  const y = Number(m[1]);
-  const mo = Number(m[2]);
-  const d = Number(m[3]);
-  if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
-  const ts = Date.UTC(y, mo - 1, d);
-  const check = new Date(ts);
-  if (check.getUTCFullYear() !== y || check.getUTCMonth() !== mo - 1 || check.getUTCDate() !== d) {
-    return null;
-  }
-  return { year: y, month: mo, day: d, utcMs: ts };
+  const res = _CalcKit.parseStrictIsoDate(str);
+  if (res.status !== 'ok') return null;
+  const v = res.value;
+  return { year: v.year, month: v.month, day: v.day, utcMs: v.dayIndex * 86_400_000 };
 }
 
 function todayUtcIso(now = new Date()) {
@@ -126,13 +126,11 @@ function todayUtcIso(now = new Date()) {
 }
 
 function isLawReviewDue(now = new Date()) {
-  const current = parseIsoDateUtc(todayUtcIso(now));
-  const due = parseIsoDateUtc(LAW_META.reviewDue);
-  if (!current || !due) return false;
-  return current.utcMs > due.utcMs;
+  const status = _CalcKit.checkLawReviewDue(_CalcDesc.LAW_META, now);
+  return Boolean(status.due);
 }
 
-// Art. 36 §2 WIB 92: each started month from first registration counts as a full month.
+// Art. 36 §2 WIB 92: each started calendar month from first registration counts as a full month.
 function computeStartedMonths(firstRegIso, calcIso) {
   const reg = parseIsoDateUtc(firstRegIso);
   const calc = parseIsoDateUtc(calcIso);
@@ -225,7 +223,9 @@ function computeCo2Tenths(fuel, co2, refCo2, fakeHybrid) {
   if (fuel === 'ev') {
     return { effectiveCo2: 0, rawTenths: CO2_MIN_TENTHS, co2Tenths: CO2_MIN_TENTHS, clamped: 'min' };
   }
-  const effectiveCo2 = fakeHybrid ? Math.round(co2 * 2.5) : co2;
+  const effectiveCo2 = fakeHybrid
+    ? Number(_CalcKit.divRoundBigInt(BigInt(Math.round(Number(co2) || 0)) * 5n, 2n, 'HALF_UP'))
+    : co2;
   const rawTenths = CO2_BASE_TENTHS + (effectiveCo2 - refCo2);
   let co2Tenths = rawTenths;
   let clamped = 'none';
@@ -239,96 +239,79 @@ function computeCo2Tenths(fuel, co2, refCo2, fakeHybrid) {
   return { effectiveCo2, rawTenths, co2Tenths, clamped };
 }
 
+function toDecStr(minorInt, digits) {
+  return _CalcKit.formatMinorToDecimalString(BigInt(minorInt), digits, '.');
+}
+
+function evaluateAtnStrict(rawInput = {}, options = {}) {
+  const yearStr = String(rawInput.taxYear ?? '2026');
+  const evalDate = options.evaluationDate || (yearStr === '2025' ? '2025-06-01' : '2026-06-01');
+  return CALC_ENGINE.evaluate(rawInput, { evaluationDate: evalDate, now: options.now || new Date() });
+}
+
 function calculateAtn(input = {}) {
   const cfg = normalizeConfig(input);
-  const yearParams = TAX_YEARS[cfg.taxYear];
   const startedMonths = cfg.useExactDates ? computeStartedMonths(cfg.firstRegDate, cfg.calcDate) : null;
   const effectiveAgePct = cfg.useExactDates ? agePctFromMonths(startedMonths) : cfg.agePct;
 
-  const refCo2 = getRefCo2(cfg.taxYear, cfg.fuel);
-  const co2Info = computeCo2Tenths(cfg.fuel, cfg.co2, refCo2, cfg.fakeHybrid);
+  const evalDate = cfg.taxYear === 2025 ? '2025-06-01' : '2026-06-01';
+  const engineRes = CALC_ENGINE.evaluate({
+    taxYear: String(cfg.taxYear),
+    catalogValue: toDecStr(cfg.catalogCents, 2),
+    fuelType: cfg.fuel,
+    co2GPerKm: String(cfg.co2),
+    agePct: String(effectiveAgePct),
+    ownContribMonthly: toDecStr(cfg.ownContribMonthlyCents, 2),
+    daysAvailable: String(cfg.daysAvailable),
+    marginalRatePct: toDecStr(cfg.marginalBps, 2),
+    fakeHybrid: cfg.fakeHybrid
+  }, { evaluationDate: evalDate });
 
-  // Depreciated catalogue value in integer cents
-  const depreciatedCatalogCents = Math.round((cfg.catalogCents * effectiveAgePct) / 100);
+  if (!engineRes.actionsAllowed || !engineRes.snapshot) {
+    throw new Error(`calculator-kit evaluation failed: ${engineRes.reason || engineRes.status}`);
+  }
 
-  // Full-year formula VAA = Catalog * Age% * (6/7) * (CO2_tenths / 1000)
-  // Compute in single rational division before rounding to avoid compounding drift.
-  const fullYearFormulaCents = Math.round(
-    (cfg.catalogCents * effectiveAgePct * 6 * co2Info.co2Tenths) / (100 * 7 * 1000)
-  );
-  const minAnnualCents = yearParams.minAnnualCents;
-  const fullYearMinApplied = fullYearFormulaCents < minAnnualCents;
-  const fullYearGrossCents = Math.max(fullYearFormulaCents, minAnnualCents);
-
-  // Own contribution deduction (monthly * 12)
-  const fullYearOwnContribCents = cfg.ownContribMonthlyCents * 12;
-  const fullYearNetCents = Math.max(0, fullYearGrossCents - fullYearOwnContribCents);
-  const monthlyNetCents = Math.round(fullYearNetCents / 12);
-
-  // Pro-rata for daysAvailable / daysInYear (using exact calendar day ratio)
-  const isProRata = cfg.daysAvailable < cfg.daysInYear;
-  const proRataFormulaCents = isProRata
-    ? Math.round((fullYearFormulaCents * cfg.daysAvailable) / cfg.daysInYear)
-    : fullYearFormulaCents;
-  const proRataMinCents = isProRata
-    ? Math.round((minAnnualCents * cfg.daysAvailable) / cfg.daysInYear)
-    : minAnnualCents;
-  const periodMinApplied = proRataFormulaCents < proRataMinCents;
-  const periodGrossCents = Math.max(proRataFormulaCents, proRataMinCents);
-  const periodOwnContribCents = isProRata
-    ? Math.round((fullYearOwnContribCents * cfg.daysAvailable) / cfg.daysInYear)
-    : fullYearOwnContribCents;
-  const periodNetCents = Math.max(0, periodGrossCents - periodOwnContribCents);
-
-  // Estimated employee net tax impact at marginal tax rate (incl. municipal surcharge)
-  const estAnnualTaxCents = Math.round((periodNetCents * cfg.marginalBps) / 10000);
-  const estMonthlyTaxCents = Math.round(
-    (Math.round((fullYearNetCents * cfg.marginalBps) / 10000)) / 12
-  );
-
-  // Year-over-year comparison (2025 vs 2026) under identical vehicle specs
-  const otherYear = cfg.taxYear === 2026 ? 2025 : 2026;
-  const otherRefCo2 = getRefCo2(otherYear, cfg.fuel);
-  const otherCo2Info = computeCo2Tenths(cfg.fuel, cfg.co2, otherRefCo2, cfg.fakeHybrid);
-  const otherFormulaCents = Math.round(
-    (cfg.catalogCents * effectiveAgePct * 6 * otherCo2Info.co2Tenths) / (100 * 7 * 1000)
-  );
-  const otherFullYearGrossCents = Math.max(otherFormulaCents, TAX_YEARS[otherYear].minAnnualCents);
-  const otherFullYearNetCents = Math.max(0, otherFullYearGrossCents - fullYearOwnContribCents);
-  const deltaVsOtherYearCents = fullYearNetCents - otherFullYearNetCents;
+  const out = engineRes.snapshot.outputs;
+  const num = key => Number(out[key]);
 
   return {
     config: cfg,
+    actionsAllowed: engineRes.actionsAllowed,
+    ruleSetId: engineRes.ruleSetId,
+    engineVersion: engineRes.snapshot.engineVersion,
+    snapshot: engineRes.snapshot,
     startedMonths,
     effectiveAgePct,
-    refCo2,
-    effectiveCo2: co2Info.effectiveCo2,
-    co2Tenths: co2Info.co2Tenths,
-    co2Clamped: co2Info.clamped,
-    depreciatedCatalogCents,
-    fullYearFormulaCents,
-    minAnnualCents,
-    fullYearMinApplied,
-    fullYearGrossCents,
-    fullYearOwnContribCents,
-    fullYearNetCents,
-    monthlyNetCents,
-    isProRata,
-    proRataMinCents,
-    periodMinApplied,
-    periodGrossCents,
-    periodOwnContribCents,
-    periodNetCents,
-    estAnnualTaxCents,
-    estMonthlyTaxCents,
-    otherYear,
-    otherFullYearNetCents,
-    deltaVsOtherYearCents
+    refCo2: num('refCo2'),
+    effectiveCo2: num('effectiveCo2'),
+    co2Tenths: num('co2Tenths'),
+    co2Clamped: String(out.co2Clamped),
+    depreciatedCatalogCents: num('depreciatedCatalogCents'),
+    fullYearFormulaCents: num('fullYearFormulaCents'),
+    minAnnualCents: num('minAnnualCents'),
+    fullYearMinApplied: Boolean(out.fullYearMinApplied),
+    fullYearGrossCents: num('fullYearGrossCents'),
+    fullYearOwnContribCents: num('fullYearOwnContribCents'),
+    fullYearNetCents: num('fullYearNetCents'),
+    monthlyNetCents: num('monthlyNetCents'),
+    isProRata: Boolean(out.isProRata),
+    proRataMinCents: num('proRataMinCents'),
+    periodMinApplied: Boolean(out.periodMinApplied),
+    periodGrossCents: num('periodGrossCents'),
+    periodOwnContribCents: num('periodOwnContribCents'),
+    periodNetCents: num('periodNetCents'),
+    estAnnualTaxCents: num('estAnnualTaxCents'),
+    estMonthlyTaxCents: num('estMonthlyTaxCents'),
+    otherYear: num('otherYear'),
+    otherFullYearNetCents: num('otherFullYearNetCents'),
+    deltaVsOtherYearCents: num('deltaVsOtherYearCents'),
+    otherMinusCurrentCents: num('otherMinusCurrentCents')
   };
 }
 
 if (typeof module !== 'undefined') {
   module.exports = {
+    CALC_ENGINE,
     LAW_META,
     TAX_YEARS,
     AGE_BRACKETS,
@@ -348,6 +331,7 @@ if (typeof module !== 'undefined') {
     normalizeConfig,
     getRefCo2,
     computeCo2Tenths,
+    evaluateAtnStrict,
     calculateAtn
   };
 }

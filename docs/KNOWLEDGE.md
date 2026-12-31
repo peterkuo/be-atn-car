@@ -43,7 +43,11 @@
 
 ## 📥 第四層：近期討論收件區（待壓縮）
 
-- （本輪已完成初次壓縮整理）
+- `2027-01-01`｜**完成 A 軌 `calculator-kit` 同位取代（`v003`）**：`calc.js` 改由 `calc-kit.js` + `calc-descriptor.js`（純 L1 JSON DAG、`BigInt` 歐分與 `HALF_UP`、`be-2025`/`be-2026` 雙規則集）單一真相驅動；保留比利時 *elke begonnen maand* `Date.UTC()` 登記日算齡、全部既有 `localStorage` 鍵與 `#fragment` 分享參數。
+- `2027-01-01`｜**保留 `BE-ATN-CAR-P2-001` 修正與 `BE-ATN-CAR-P1-001` 引擎級撤回**：`compareLine` 顯示 `otherYear vs year` 差額時，以 `deltaVsOtherYearCents < 0 ? '+' : deltaVsOtherYearCents > 0 ? '−' : '±'`（亦輸出 `otherMinusCurrentCents`）；非法或超界車價由引擎 `actionsAllowed: false` 同步撤回輸出、分享、複製與列印。
+- `2027-01-01`｜**R202 列印 `[hidden]` 防護**：`style.css` 原 `@media screen { [hidden] { display: none !important; } }` 會被 `stability-lint --strict` 報 `css-print-hidden-guard` WARN；改為全域 `[hidden] { display: none !important; }` 後通過 0 error / 0 warn，A4 列印不外洩隱藏提示列。
+- `2027-01-01`｜**`reviewDue` 口徑保守不順延**：`LAW-SPEC.md` 載 `2027-01-15`，但依同位取代規範不因換代自動順延覆核日，維持 `calc.js` 原 `2027-01-01`。
+- `2027-01-01`｜**Oracle 突變測試補漏**：初版 16 組獨立 Oracle 漏測「非 EV（如 PHEV 19 g/km）低於參考值 15 g/km 以上觸發 4.0% 下限」，突變測試抓出 `no-co2-floor` 存活後補入 `BE-ATN-CAR-PHEV-FLOOR-4PCT`（17 組，13/13 突變全殺）。
 
 ## v002
 

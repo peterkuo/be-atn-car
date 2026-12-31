@@ -1,0 +1,44 @@
+{
+  "version": "1.0.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "BE-ATN-CAR-AMOUNT-001: EUR catalogue value 0.00 to 1,000,000.00 (2 decimals, dot decimal, comma grouping)",
+      "regional": true
+    },
+    "catalogField": {
+      "kind": "field",
+      "basis": "BE-ATN-CAR-P1-001: Out-of-range or invalid catalogue value retracts output and recovers cleanly",
+      "regional": true
+    },
+    "co2RefBoundary2026": {
+      "kind": "boundary",
+      "basis": "BE-ATN-CAR-CO2-REF-2026: Petrol 2026 ref 70 g/km -> 54 / 55 / 56 tenths",
+      "regional": true
+    },
+    "catalogMaxBoundary": {
+      "kind": "boundary",
+      "basis": "BE-ATN-CAR-P1-001: Catalogue value max €1,000,000.00 upper bound",
+      "regional": true
+    }
+  }
+}

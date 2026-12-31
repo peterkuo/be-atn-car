@@ -1,0 +1,2319 @@
+<!doctype html>
+<html lang="en" data-region="BE">
+<head>
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Belgium company car Benefit-in-Kind (VAA / ATN) calculator for 2025–2026: Catalogue Value × 6/7 × CO₂% (4%–18%) × Age coefficient (100%–70%). 100% local and offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="BE Company Car VAA/ATN">
+  <meta property="og:description" content="Calculate Belgian company car VAA / ATN taxable benefit for 2025–2026 (EV, PHEV, Petrol, Diesel) 100% locally and offline.">
+  <title>BE Company Car VAA/ATN</title>
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-alt: #efede4;
+  --ink: #243028;
+  --ink-muted: #526056;
+  --accent: #345747;
+  --accent-soft: #e6efe9;
+  --accent-ink: #ffffff;
+  --warn: #855214;
+  --warn-bg: #fbf0dc;
+  --warn-border: #e5c994;
+  --line: #dad8cd;
+  --radius: 12px;
+  --tap-min: 44px;
+  --top-gap: 32px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(28px, 4svh, 52px); }
+}
+@media (max-width: 600px) {
+  :root { --top-gap: 12px; }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 16px; }
+}
+
+* { box-sizing: border-box; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media screen {
+  [hidden] { display: none !important; }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right))
+           max(18px, env(safe-area-inset-bottom))
+           max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: start;
+}
+
+main {
+  width: min(100%, 70rem);
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 46px;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.brand strong {
+  font-size: 1.08rem;
+  letter-spacing: -0.01em;
+}
+
+.region-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.meta-ver {
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+  -webkit-user-select: text;
+  pointer-events: auto;
+  white-space: nowrap;
+}
+.byline { opacity: 0.88; }
+
+@media (max-width: 480px) {
+  .brand { gap: 4px 6px; }
+  .brand strong { font-size: 0.98rem; }
+  .meta-ver { font-size: 0.76rem; }
+}
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: filter 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+}
+
+button:active { filter: brightness(0.92); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+:focus-visible { outline: 3px solid #246454; outline-offset: 2px; }
+
+#help {
+  padding: 0 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.law-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: var(--radius);
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  color: var(--warn);
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+.banner-ico { width: 18px; height: 18px; flex-shrink: 0; }
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  background: var(--surface-alt);
+  padding: 4px;
+  border-radius: 14px;
+}
+
+.tabs button {
+  background: transparent;
+  min-height: var(--tap-min);
+  padding: 6px 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+.tabs button[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 3px #00000014;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+}
+
+.panel {
+  display: none;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.panel.is-active {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-content: start;
+}
+
+.mobile-live-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+.strip-col { display: grid; min-width: 0; }
+.strip-label { font-size: 0.74rem; color: var(--ink-muted); }
+.strip-col strong { font-size: 1.05rem; color: var(--accent); white-space: nowrap; }
+.strip-btn {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  padding: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.strip-btn svg { width: 20px; height: 20px; }
+
+@media (min-width: 960px) {
+  .tabs, .mobile-live-strip { display: none; }
+  .workspace {
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+    align-items: start;
+    gap: 16px;
+  }
+  .panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+  }
+  .right-col {
+    position: sticky;
+    top: 14px;
+    max-height: calc(100dvh - 28px);
+    overflow-y: auto;
+  }
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+
+.preset-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.preset-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+@media (max-width: 560px) {
+  .preset-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.chip-btn {
+  min-height: var(--tap-min);
+  padding: 6px 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  text-align: center;
+}
+.chip-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.two-col-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+@media (max-width: 560px) {
+  .two-col-inputs { grid-template-columns: minmax(0, 1fr); }
+}
+
+.field-box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  align-content: start;
+  min-width: 0;
+}
+
+.field-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.label-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.inline-pill {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.field-hint {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.input-unit-wrap {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--tap-min);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  padding-inline: 10px;
+  gap: 6px;
+}
+.input-unit-wrap:focus-within {
+  outline: 3px solid #246454;
+  outline-offset: 1px;
+}
+.unit-prefix, .unit-suffix {
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.input-unit-wrap input {
+  width: 0;
+  flex: 1 1 0%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 8px 0;
+  min-height: 40px;
+  font-variant-numeric: tabular-nums;
+  font-size: 1rem;
+  outline: none;
+}
+
+input[type="number"], input[type="date"], select {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--tap-min);
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.input-unit-wrap input[type="number"] {
+  border: 0;
+  padding: 8px 0;
+}
+
+.seg-group {
+  display: grid;
+  gap: 6px;
+  background: var(--surface-alt);
+  padding: 4px;
+  border-radius: 12px;
+}
+.seg-group.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.seg-group.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 440px) {
+  .seg-group.cols-3 .seg-btn { font-size: 0.78rem; padding: 6px 4px; }
+}
+
+.seg-btn {
+  background: transparent;
+  min-height: var(--tap-min);
+  padding: 6px 8px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.seg-btn small {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+.seg-btn[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 2px #00000014;
+}
+
+.age-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+@media (max-width: 440px) {
+  .age-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.age-btn {
+  min-height: var(--tap-min);
+  padding: 6px 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.age-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.advanced-box {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.advanced-box summary {
+  min-height: var(--tap-min);
+  display: flex;
+  align-items: center;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+.advanced-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap-min);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.check-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+
+.date-calc-box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--line);
+}
+
+/* Result Column */
+.print-header { display: none; }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.card-title { margin: 0; font-size: 1rem; }
+.card-subtitle { margin: 0; font-size: 0.94rem; }
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  white-space: nowrap;
+}
+.status-pill.is-warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.hero-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+@media (max-width: 440px) {
+  .hero-metrics { grid-template-columns: minmax(0, 1fr); }
+}
+
+.metric-primary, .metric-secondary {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.metric-label { font-size: 0.8rem; color: var(--ink-muted); }
+.metric-value {
+  font-size: clamp(1.65rem, 3.2vw, 2.05rem);
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1.15;
+}
+.metric-subval {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.tax-impact-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: var(--surface-alt);
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.86rem;
+}
+.tax-impact-vals {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.muted { color: var(--ink-muted); }
+
+.pro-rata-note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--warn);
+  background: var(--warn-bg);
+  padding: 7px 10px;
+  border-radius: 8px;
+}
+
+.trace-list {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 0.86rem;
+}
+.trace-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding-bottom: 5px;
+  border-bottom: 1px dashed var(--line);
+}
+.trace-row dt { color: var(--ink-muted); }
+.trace-row dd { margin: 0; font-weight: 600; white-space: nowrap; }
+.trace-total {
+  border-bottom: 0;
+  padding-top: 2px;
+  padding-bottom: 0;
+  font-size: 0.94rem;
+}
+.trace-total dt { color: var(--ink); font-weight: 700; }
+.trace-total dd { color: var(--accent); font-weight: 700; }
+
+.compare-note {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.action-bar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.btn-ico {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  flex: 1 1 9rem;
+}
+.btn-secondary {
+  background: var(--surface);
+  border-color: var(--line);
+  flex: 1 1 7.5rem;
+}
+.btn-ghost {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--ink-muted);
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  line-height: 1.45;
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* Help Dialog */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d; }
+.dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+dialog h2 { margin: 0; font-size: 1.12rem; }
+dialog h3 { margin: 1rem 0 0.3rem; font-size: 0.96rem; }
+dialog p { margin: 0.3rem 0; font-size: 0.9rem; }
+
+.lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 0.75rem;
+}
+.lang-row label { font-weight: 600; flex: 0 0 auto; }
+.lang-row #language { flex: 1 1 auto; min-width: min(7.4rem, 100%); max-width: 100%; }
+
+.help-sec { margin-bottom: 0.6rem; }
+
+#offline {
+  display: block;
+  margin-top: 1rem;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+#update[hidden] { display: none; }
+#update { width: 100%; margin-top: 0.75rem; padding: 8px 12px; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.9rem; }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--ink-muted); }
+#pastVersions a, #allVersions {
+  display: flex; align-items: center; justify-content: center;
+  background: var(--surface-alt); text-decoration: none; color: inherit;
+  padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#allVersions { width: 100%; margin-top: 4px; }
+
+footer { border-top: 1px solid var(--line); margin-top: 1.2rem; padding-top: 1rem; font-size: 0.9rem; }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center; color: var(--accent); }
+
+/* Top-Layer Toast + Undo (R098) */
+#toast {
+  position: fixed;
+  inset: max(14px, env(safe-area-inset-top, 0px)) auto auto 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.9rem;
+  max-width: min(92vw, 26rem);
+  box-shadow: 0 6px 20px #00000033;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+#toast:popover-open, #toast.show { display: flex; }
+.toast-undo {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.84rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@page { size: A4; margin: 14mm 16mm; }
+@media print {
+  body { padding: 0; background: #ffffff; display: block; }
+  .app-header, .tabs, #panelCalc, .action-bar, dialog, #toast { display: none !important; }
+  .workspace { display: block; }
+  #panelResult { display: grid !important; position: static; max-height: none; overflow: visible; gap: 12px; }
+  .print-header { display: grid; gap: 2px; border-bottom: 2px solid #243028; padding-bottom: 8px; }
+  .print-header strong { font-size: 1.15rem; }
+  .print-header span { font-size: 0.88rem; color: #526056; }
+  .card { border-color: #cccccc; box-shadow: none; }
+}
+
+body.invalid-price #mobileLiveStrip, body.invalid-price #panelResult { display: none !important; }
+</style>
+</head>
+<body>
+  <main>
+    <header class="app-header">
+      <div class="brand">
+        <strong data-text="appTitle">BE Company Car VAA/ATN</strong>
+        <span class="region-pill" dir="ltr" data-text="regionBadge">BE Only</span>
+        <small class="meta-ver" dir="ltr"><span id="version"></span> · Beta <span class="byline">by TaiOne</span></small>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; Tax Rules" aria-haspopup="dialog">?</button>
+    </header>
+
+    <div id="lawExpiredBanner" class="law-banner" role="status" hidden>
+      <svg class="banner-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 20h20L12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5v4.5M12 17h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span id="lawExpiredText"></span>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button id="tabCalc" type="button" role="tab" aria-selected="true" aria-controls="panelCalc" data-text="tabCalc">Vehicle &amp; Inputs</button>
+      <button id="tabResult" type="button" role="tab" aria-selected="false" aria-controls="panelResult" data-text="tabResult">VAA/ATN &amp; Breakdown</button>
+    </nav>
+
+    <div class="workspace">
+      <section id="panelCalc" class="panel is-active" aria-labelledby="tabCalc">
+        <div id="mobileLiveStrip" class="mobile-live-strip" aria-live="polite">
+          <div class="strip-col">
+            <span class="strip-label" data-text="heroMonthlyLabel">Monthly VAA / ATN</span>
+            <strong id="stripMonthlyVaa" class="tabular" dir="ltr">€ 0,00</strong>
+          </div>
+          <div class="strip-col">
+            <span class="strip-label" data-text="heroAnnualLabel">Annual VAA / ATN</span>
+            <strong id="stripAnnualVaa" class="tabular" dir="ltr">€ 0,00</strong>
+          </div>
+          <button id="stripViewBtn" type="button" class="strip-btn" aria-label="View details">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="preset-block">
+            <span class="field-label" data-text="presetsLabel">Belgian fleet presets</span>
+            <div class="preset-row" role="group" aria-label="Belgian fleet presets">
+              <button id="presetEv" type="button" class="chip-btn" data-preset="ev" data-text="presetEv">EV (0 g/km)</button>
+              <button id="presetPhev" type="button" class="chip-btn" data-preset="phev" data-text="presetPhev">PHEV (19 g/km)</button>
+              <button id="presetPetrol" type="button" class="chip-btn" data-preset="petrol" data-text="presetPetrol">Petrol (128 g/km)</button>
+              <button id="presetDiesel" type="button" class="chip-btn" data-preset="diesel" data-text="presetDiesel">Used Diesel (76%)</button>
+            </div>
+          </div>
+
+          <div class="two-col-inputs">
+            <div class="field-box">
+              <span class="field-label" data-text="taxYearLabel">Income year</span>
+              <div class="seg-group cols-2" role="group" aria-label="Income year">
+                <button id="year2026" type="button" class="seg-btn" aria-pressed="true">
+                  <strong>2026</strong>
+                  <small data-text="year2026Sub">Ref 70/58 · Min €1,690</small>
+                </button>
+                <button id="year2025" type="button" class="seg-btn" aria-pressed="false">
+                  <strong>2025</strong>
+                  <small data-text="year2025Sub">Ref 71/59 · Min €1,650</small>
+                </button>
+              </div>
+            </div>
+
+            <div class="field-box">
+              <label for="catalogInput" class="field-label" data-text="catalogLabel">Catalogue value (incl. VAT &amp; options)</label>
+              <div class="input-unit-wrap">
+                <span class="unit-prefix" aria-hidden="true">€</span>
+                <input id="catalogInput" type="number" inputmode="decimal" min="0" max="1000000" step="0.01" aria-describedby="catalogLimit" size="1" value="49990" dir="ltr">
+              </div>
+              <small id="catalogLimit" role="alert">€ 0 – 1 000 000</small> <small class="field-hint" data-text="catalogHint">Official new list price before fleet discounts</small>
+            </div>
+          </div>
+
+          <div class="field-box">
+            <span class="field-label" data-text="fuelLabel">Fuel type</span>
+            <div class="seg-group cols-3" role="group" aria-label="Fuel type">
+              <button id="fuelEv" type="button" class="seg-btn" data-fuel="ev" aria-pressed="true" data-text="fuelEv">Electric (EV)</button>
+              <button id="fuelPetrol" type="button" class="seg-btn" data-fuel="petrol" aria-pressed="false" data-text="fuelPetrol">Petrol / PHEV</button>
+              <button id="fuelDiesel" type="button" class="seg-btn" data-fuel="diesel" aria-pressed="false" data-text="fuelDiesel">Diesel</button>
+            </div>
+          </div>
+
+          <div class="two-col-inputs">
+            <div class="field-box">
+              <div class="label-inline">
+                <label for="co2Input" class="field-label" data-text="co2Label">CO₂ emissions (g/km)</label>
+                <span id="co2PctPill" class="inline-pill tabular" dir="ltr">4.0%</span>
+              </div>
+              <div class="input-unit-wrap">
+                <input id="co2Input" type="number" inputmode="numeric" min="0" max="500" step="1" size="1" value="0" dir="ltr">
+                <span class="unit-suffix" aria-hidden="true">g/km</span>
+              </div>
+              <small id="co2RefNote" class="field-hint tabular"></small>
+            </div>
+
+            <div class="field-box">
+              <span class="field-label" data-text="ageLabel">Vehicle age coefficient</span>
+              <div class="age-grid" role="group" aria-label="Vehicle age coefficient">
+                <button id="age100" type="button" class="age-btn" data-age="100" aria-pressed="true" data-text="age100">100% · 0–12m</button>
+                <button id="age94" type="button" class="age-btn" data-age="94" aria-pressed="false" data-text="age94">94% · 13–24m</button>
+                <button id="age88" type="button" class="age-btn" data-age="88" aria-pressed="false" data-text="age88">88% · 25–36m</button>
+                <button id="age82" type="button" class="age-btn" data-age="82" aria-pressed="false" data-text="age82">82% · 37–48m</button>
+                <button id="age76" type="button" class="age-btn" data-age="76" aria-pressed="false" data-text="age76">76% · 49–60m</button>
+                <button id="age70" type="button" class="age-btn" data-age="70" aria-pressed="false" data-text="age70">70% · 61m+</button>
+              </div>
+            </div>
+          </div>
+
+          <details id="advancedSection" class="advanced-box">
+            <summary data-text="advancedSummary">Exceptions, pro-rata &amp; own contribution</summary>
+            <div class="advanced-inner">
+              <div class="two-col-inputs">
+                <div class="field-box">
+                  <label for="ownContribInput" class="field-label" data-text="ownContribLabel">Personal contribution (€ / month)</label>
+                  <div class="input-unit-wrap">
+                    <span class="unit-prefix" aria-hidden="true">€</span>
+                    <input id="ownContribInput" type="number" inputmode="decimal" min="0" max="10000" step="10" size="1" value="0" dir="ltr">
+                  </div>
+                </div>
+                <div class="field-box">
+                  <label for="marginalInput" class="field-label" data-text="marginalLabel">Est. marginal tax + municipal rate (%)</label>
+                  <div class="input-unit-wrap">
+                    <input id="marginalInput" type="number" inputmode="decimal" min="0" max="65" step="0.5" size="1" value="53.5" dir="ltr">
+                    <span class="unit-suffix" aria-hidden="true">%</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="two-col-inputs">
+                <div class="field-box">
+                  <label for="daysInput" class="field-label" data-text="daysLabel">Days available in year</label>
+                  <input id="daysInput" type="number" inputmode="numeric" min="1" max="366" step="1" size="1" value="365" dir="ltr">
+                </div>
+                <label class="check-row">
+                  <input id="fakeHybridCheck" type="checkbox">
+                  <span data-text="fakeHybridLabel">Apply fake-hybrid multiplier (CO₂ × 2.5)</span>
+                </label>
+              </div>
+
+              <div class="date-calc-box">
+                <label class="check-row">
+                  <input id="useExactDatesCheck" type="checkbox">
+                  <span data-text="useExactDatesLabel">Compute age from first registration date</span>
+                </label>
+                <div id="exactDatesRow" class="two-col-inputs" hidden>
+                  <div class="field-box">
+                    <label for="firstRegInput" class="field-label" data-text="firstRegLabel">First registration date</label>
+                    <input id="firstRegInput" type="date" size="1" value="2026-01-15" dir="ltr">
+                  </div>
+                  <div class="field-box">
+                    <label for="calcDateInput" class="field-label" data-text="calcDateLabel">Reference date</label>
+                    <input id="calcDateInput" type="date" size="1" value="2026-06-01" dir="ltr">
+                  </div>
+                </div>
+                <small id="startedMonthsNote" class="field-hint tabular" hidden></small>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section id="panelResult" class="panel right-col" aria-labelledby="tabResult">
+        <div class="print-header">
+          <strong data-text="printHeaderTitle">Belgium Company Car Benefit-in-Kind (VAA / ATN)</strong>
+          <span id="printHeaderSub"></span>
+        </div>
+
+        <div class="card hero-card" aria-live="polite">
+          <div class="hero-head">
+            <h1 class="card-title" data-text="heroTitle">Taxable Benefit (VAA / ATN)</h1>
+            <span id="statusPill" class="status-pill">4.0% EV floor</span>
+          </div>
+
+          <div class="hero-metrics">
+            <div class="metric-primary">
+              <span class="metric-label" data-text="heroMonthlyLabel">Monthly VAA / ATN</span>
+              <output id="monthlyVaaOut" class="metric-value tabular" dir="ltr">€ 0,00</output>
+            </div>
+            <div class="metric-secondary">
+              <span class="metric-label" data-text="heroAnnualLabel">Annual VAA / ATN</span>
+              <strong id="annualVaaOut" class="metric-subval tabular" dir="ltr">€ 0,00</strong>
+            </div>
+          </div>
+
+          <div class="tax-impact-bar">
+            <span id="taxImpactLabel">Est. net payslip tax (53.5%)</span>
+            <div class="tax-impact-vals tabular" dir="ltr">
+              <strong id="monthlyTaxOut">€ 0,00</strong>
+              <span class="muted" data-text="perMonthSep">/ mo ·</span>
+              <span id="annualTaxSub" class="muted">€ 0,00 / yr</span>
+            </div>
+          </div>
+
+          <p id="proRataNote" class="pro-rata-note tabular" hidden></p>
+        </div>
+
+        <div class="card trace-card">
+          <h2 class="card-subtitle" data-text="formulaTitle">Legal Formula Trace (Art. 36 §2 WIB 92)</h2>
+          <dl class="trace-list">
+            <div class="trace-row">
+              <dt id="dtCatalog">Depreciated catalogue (100%)</dt>
+              <dd id="ddCatalog" class="tabular" dir="ltr">€ 0,00</dd>
+            </div>
+            <div class="trace-row">
+              <dt data-text="stepFactor">Legal private-use factor</dt>
+              <dd class="tabular" dir="ltr">× 6/7</dd>
+            </div>
+            <div class="trace-row">
+              <dt data-text="stepCo2">CO₂ percentage (4.0%–18.0%)</dt>
+              <dd id="ddCo2" class="tabular" dir="ltr">4.0%</dd>
+            </div>
+            <div class="trace-row">
+              <dt data-text="stepFormula">Raw annual formula</dt>
+              <dd id="ddFormula" class="tabular" dir="ltr">€ 0,00</dd>
+            </div>
+            <div class="trace-row">
+              <dt id="dtMinFloor">Legal annual minimum (2026)</dt>
+              <dd id="ddMinFloor" class="tabular" dir="ltr">€ 1.690,00</dd>
+            </div>
+            <div class="trace-row" id="rowOwnContrib" hidden>
+              <dt data-text="stepOwnContrib">Own contribution deduction</dt>
+              <dd id="ddOwnContrib" class="tabular" dir="ltr">− € 0,00</dd>
+            </div>
+            <div class="trace-row trace-total">
+              <dt data-text="stepResult">Taxable annual VAA / ATN</dt>
+              <dd id="ddTotal" class="tabular" dir="ltr">€ 0,00</dd>
+            </div>
+          </dl>
+          <p id="compareLine" class="compare-note tabular"></p>
+        </div>
+
+        <div class="action-bar">
+          <button id="shareBtn" type="button" class="btn-primary" data-role="share">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+            <span data-text="shareBtn">Share result</span>
+          </button>
+          <button id="copyBtn" type="button" class="btn-secondary">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-text="copyBtn">Copy summary</span>
+          </button>
+          <button id="printBtn" type="button" class="btn-secondary">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>
+            <span data-text="printBtn">Print A4</span>
+          </button>
+          <button id="resetBtn" type="button" class="btn-ghost" data-text="resetBtn">Reset</button>
+        </div>
+
+        <p id="disclaimerMain" class="disclaimer" data-text="disclaimerText"></p>
+      </section>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help &amp; Tax Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <div class="lang-row">
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </div>
+
+    <section class="help-sec">
+      <h3 data-text="rulesHeading">Belgian VAA / ATN Formula (2025–2026)</h3>
+      <p data-text="rulesDetail1"></p>
+      <p data-text="rulesDetail2"></p>
+    </section>
+
+    <section class="help-sec">
+      <h3 data-text="regionHeading">Applicable Region &amp; Legal Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=be-atn-car&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v002';
+</script>
+<script>
+'use strict';
+
+// (A)-class Belgium-specific app (Beta): UI supports Dutch (nl) + English (en).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "BE Company Car VAA/ATN",
+    "regionBadge": "BE Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Tax Rules",
+    "close": "Close",
+    "tabCalc": "Vehicle & Inputs",
+    "tabResult": "VAA/ATN & Breakdown",
+    "lawExpiredBanner": "Rates are pending annual review ({year}). Confirm the latest official FPS Finance / FOD Financiën parameters before payroll filing.",
+    "presetsLabel": "Belgian fleet presets",
+    "presetEv": "EV (0 g/km)",
+    "presetPhev": "PHEV (19 g/km)",
+    "presetPetrol": "Petrol (128 g/km)",
+    "presetDiesel": "Used Diesel (76%)",
+    "taxYearLabel": "Income year",
+    "year2026Sub": "Ref 70/58 · Min €1,690",
+    "year2025Sub": "Ref 71/59 · Min €1,650",
+    "catalogLabel": "Catalogue value (incl. VAT & options)",
+    "catalogHint": "Official new list price before fleet discounts",
+    "fuelLabel": "Fuel type",
+    "fuelEv": "Electric (EV)",
+    "fuelPetrol": "Petrol / PHEV",
+    "fuelDiesel": "Diesel",
+    "co2Label": "CO₂ emissions (g/km)",
+    "co2EvNote": "0 g/km → 4.0% minimum floor",
+    "co2RefNote": "Ref {year}: {ref} g/km (base 5.5%)",
+    "ageLabel": "Vehicle age coefficient",
+    "age100": "100% · 0–12m",
+    "age94": "94% · 13–24m",
+    "age88": "88% · 25–36m",
+    "age82": "82% · 37–48m",
+    "age76": "76% · 49–60m",
+    "age70": "70% · 61m+",
+    "advancedSummary": "Exceptions, pro-rata & own contribution",
+    "useExactDatesLabel": "Compute age from first registration date",
+    "firstRegLabel": "First registration date",
+    "calcDateLabel": "Reference date",
+    "startedMonthsNote": "Started month #{months} → {pct}% coefficient",
+    "ownContribLabel": "Personal contribution (€ / month)",
+    "daysLabel": "Days available in year",
+    "marginalLabel": "Est. marginal tax + municipal rate (%)",
+    "fakeHybridLabel": "Apply fake-hybrid multiplier (CO₂ × 2.5)",
+    "heroTitle": "Taxable Benefit (VAA / ATN)",
+    "heroMonthlyLabel": "Monthly VAA / ATN",
+    "heroAnnualLabel": "Annual VAA / ATN",
+    "heroTaxLabel": "Est. net payslip tax ({rate}%)",
+    "perMonthSep": "/ mo ·",
+    "heroTaxSub": "{annual} / yr",
+    "statusEvFloor": "4.0% EV floor",
+    "statusMinApplied": "Legal min €{min}/yr applied",
+    "statusCapMax": "18.0% CO₂ cap",
+    "statusStandard": "CO₂ {pct}% · Age {age}%",
+    "proRataNote": "Pro-rata ({days}/{totalDays} days): {amount} taxable for period",
+    "formulaTitle": "Legal Formula Trace (Art. 36 §2 WIB 92)",
+    "stepCatalog": "Depreciated catalogue ({age}%)",
+    "stepFactor": "Legal private-use factor",
+    "stepCo2": "CO₂ percentage (4.0%–18.0%)",
+    "stepFormula": "Raw annual formula",
+    "stepMinFloor": "Legal annual minimum ({year})",
+    "stepOwnContrib": "Own contribution deduction",
+    "stepResult": "Taxable annual VAA / ATN",
+    "compareLine": "{otherYear} equivalent: {otherVal}/yr ({delta} vs {year})",
+    "shareBtn": "Share result",
+    "copyBtn": "Copy summary",
+    "printBtn": "Print A4",
+    "resetBtn": "Reset",
+    "printHeaderTitle": "Belgium Company Car Benefit-in-Kind (VAA / ATN)",
+    "printHeaderSub": "Calculated under Art. 36 §2 WIB 92 · Income Year {year}",
+    "disclaimerText": "For simulation and reference only — not formal tax or legal advice. Income Year 2025–2026 rules per FOD Financiën / SPF Finances (financien.belgium.be).",
+    "copied": "Summary copied to clipboard.",
+    "shareCopied": "Share summary & link copied.",
+    "shareFailed": "Unable to share or copy.",
+    "resetToast": "Inputs reset to Belgian EV default.",
+    "undo": "Undo",
+    "restored": "Previous inputs restored.",
+    "rulesHeading": "Belgian VAA / ATN Formula (2025–2026)",
+    "rulesDetail1": "Formula: Catalogue Value × Age Coefficient (100% down to 70% at −6%/year per started month) × 6/7 × CO₂ Percentage (5.5% + (CO₂ − Ref) × 0.1%, clamped 4.0%–18.0%).",
+    "rulesDetail2": "Official CO₂ reference emissions: 2026 = 70 g/km (Petrol/LPG/CNG) and 58 g/km (Diesel), min VAA €1,690/yr; 2025 = 71 g/km and 59 g/km, min VAA €1,650/yr.",
+    "regionHeading": "Applicable Region & Legal Disclaimer",
+    "regionNotice": "Applies exclusively to Belgium (BE) federal company car Benefit-in-Kind rules. This offline tool performs local calculations only, transmits zero data, and is for reference only (not formal tax or legal advice). Source: FOD Financiën / SPF Finances.",
+    "clear": "Reset",
+    "share": "Share",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  },
+  "nl": {
+    "name": "Nederlands",
+    "appTitle": "BE Bedrijfswagen VAA/ATN",
+    "regionBadge": "Enkel BE",
+    "language": "Taal",
+    "auto": "Automatisch",
+    "help": "Hulp & Fiscale Regels",
+    "close": "Sluiten",
+    "tabCalc": "Wagen & Gegevens",
+    "tabResult": "VAA/ATN & Detail",
+    "lawExpiredBanner": "Jaarlijkse herziening vereist ({year}). Controleer de nieuwste officiële parameters bij FOD Financiën vóór loonaangifte.",
+    "presetsLabel": "Belgische voorbeelden",
+    "presetEv": "EV (0 g/km)",
+    "presetPhev": "PHEV (19 g/km)",
+    "presetPetrol": "Benzine (128 g/km)",
+    "presetDiesel": "Oudere Diesel (76%)",
+    "taxYearLabel": "Inkomstenjaar",
+    "year2026Sub": "Ref 70/58 · Min € 1.690",
+    "year2025Sub": "Ref 71/59 · Min € 1.650",
+    "catalogLabel": "Cataloguswaarde (incl. btw & opties)",
+    "catalogHint": "Officiële nieuwprijs voor een particulier, zonder kortingen",
+    "fuelLabel": "Brandstoftype",
+    "fuelEv": "Elektrisch (EV)",
+    "fuelPetrol": "Benzine / PHEV",
+    "fuelDiesel": "Diesel",
+    "co2Label": "CO₂-uitstoot (g/km)",
+    "co2EvNote": "0 g/km → minimumpercentage 4,0%",
+    "co2RefNote": "Ref {year}: {ref} g/km (basis 5,5%)",
+    "ageLabel": "Ouderdomscoëfficiënt wagen",
+    "age100": "100% · 0–12m",
+    "age94": "94% · 13–24m",
+    "age88": "88% · 25–36m",
+    "age82": "82% · 37–48m",
+    "age76": "76% · 49–60m",
+    "age70": "70% · 61m+",
+    "advancedSummary": "Uitzonderingen, pro rata & eigen bijdrage",
+    "useExactDatesLabel": "Leeftijd berekenen vanaf 1e inschrijving",
+    "firstRegLabel": "Datum 1e inschrijving",
+    "calcDateLabel": "Referentiedatum",
+    "startedMonthsNote": "Begonnen maand #{months} → {pct}% coëfficiënt",
+    "ownContribLabel": "Eigen bijdrage (€ / maand)",
+    "daysLabel": "Beschikbare dagen in jaar",
+    "marginalLabel": "Geschatte marginale aanslagvoet + gem. (%)",
+    "fakeHybridLabel": "Valse hybride toepassen (CO₂ × 2,5)",
+    "heroTitle": "Belastbaar Voordeel (VAA / ATN)",
+    "heroMonthlyLabel": "Maandelijks VAA / ATN",
+    "heroAnnualLabel": "Jaarlijks VAA / ATN",
+    "heroTaxLabel": "Geschatte nettoloon-impact ({rate}%)",
+    "perMonthSep": "/ mnd ·",
+    "heroTaxSub": "{annual} / jaar",
+    "statusEvFloor": "4,0% EV-minimum",
+    "statusMinApplied": "Wettelijk min. € {min}/jaar",
+    "statusCapMax": "18,0% CO₂-plafond",
+    "statusStandard": "CO₂ {pct}% · Leeftijd {age}%",
+    "proRataNote": "Pro rata ({days}/{totalDays} dagen): {amount} belastbaar voor periode",
+    "formulaTitle": "Wettelijke Formule (Art. 36 §2 WIB 92)",
+    "stepCatalog": "Afschrijving catalogus ({age}%)",
+    "stepFactor": "Wettelijke privéfactor",
+    "stepCo2": "CO₂-percentage (4,0%–18,0%)",
+    "stepFormula": "Ongecorrigeerde jaarformule",
+    "stepMinFloor": "Wettelijk jaarminimum ({year})",
+    "stepOwnContrib": "Aftrek eigen bijdrage",
+    "stepResult": "Belastbaar jaar-VAA / ATN",
+    "compareLine": "Vergelijking {otherYear}: {otherVal}/jr ({delta} t.o.v. {year})",
+    "shareBtn": "Resultaat delen",
+    "copyBtn": "Overzicht kopiëren",
+    "printBtn": "A4 afdrukken",
+    "resetBtn": "Herstellen",
+    "printHeaderTitle": "België Bedrijfswagen Voordeel Alle Aard (VAA / ATN)",
+    "printHeaderSub": "Berekend volgens Art. 36 §2 WIB 92 · Inkomstenjaar {year}",
+    "disclaimerText": "Enkel ter simulatie en indicatie — geen formeel fiscaal of juridisch advies. Regels inkomstenjaar 2025–2026 conform FOD Financiën / SPF Finances (financien.belgium.be).",
+    "copied": "Overzicht gekopieerd naar klembord.",
+    "shareCopied": "Deellink en samenvatting gekopieerd.",
+    "shareFailed": "Delen of kopiëren mislukt.",
+    "resetToast": "Teruggezet naar standaard Belgische EV.",
+    "undo": "Ongedaan maken",
+    "restored": "Vorige invoer hersteld.",
+    "rulesHeading": "Belgische VAA/ATN-formule (2025–2026)",
+    "rulesDetail1": "Formule: Cataloguswaarde × Ouderdomspercentage (100% tot 70% aan −6%/jaar per begonnen maand) × 6/7 × CO₂-percentage (5,5% + (CO₂ − Ref) × 0,1%, begrensd tussen 4,0% en 18,0%).",
+    "rulesDetail2": "Officiële referentie-uitstoot: 2026 = 70 g/km (Benzine/LPG/CNG) en 58 g/km (Diesel), min. VAA € 1.690/jr; 2025 = 71 g/km en 59 g/km, min. VAA € 1.650/jr.",
+    "regionHeading": "Toepassingsgebied & Disclaimer",
+    "regionNotice": "Geldt uitsluitend voor de Belgische federale bedrijfswagenregeling (BE). Deze offline tool rekent 100% lokaal zonder gegevensverzending en is louter indicatief (geen fiscaal of juridisch advies). Bron: FOD Financiën.",
+    "clear": "Wissen",
+    "share": "Delen",
+    "pastTitle": "Versiegeschiedenis",
+    "pastCurrent": "Huidige versie",
+    "pastHint": "Open een vaste versie in een nieuw tabblad met aparte instellingen, of download het HTML-bestand. Je huidige app blijft ongewijzigd.",
+    "openPast": "Openen",
+    "savePast": "Downloaden",
+    "pastAll": "Alle versies tonen",
+    "pastLoading": "Laden…",
+    "pastEmpty": "Geen eerdere versies beschikbaar.",
+    "pastUnavailable": "Maak verbinding met internet en heropen versiegeschiedenis.",
+    "installApple": "Tik in Safari op Deel → Zet op beginscherm → Voeg toe.",
+    "installAndroid": "Open in Chrome het menu ⋮ en kies App installeren of Toevoegen aan startscherm.",
+    "download": "Offline HTML downloaden",
+    "browserUpdates": "Je browser controleert bij openen automatisch op updates.",
+    "updates": "Kies voor geïnstalleerde apps 'Controleren op updates en installeren'. De nieuwe versie geldt bij volgende opening.",
+    "downloadHelp": "Sla deze versie op als offline HTML-bestand. Dit werkt de geïnstalleerde app niet bij.",
+    "fixedVersion": "Het offline HTML-bestand werkt zichzelf nooit bij, ook niet online. Download opnieuw voor een nieuwe versie.",
+    "author": "TaiOne klinkt als Taiwan. Hopelijk maken deze handige tools je dag iets makkelijker en brengen ze Taiwan dichter bij je hart.",
+    "feedback": "Probleem melden / suggestie / wens",
+    "moreApps": "Meer apps van TaiOne ↗",
+    "moreAppsAria": "Meer apps van TaiOne (opent in nieuw tabblad)",
+    "checkUpdate": "Controleren op updates en installeren",
+    "checking": "Controleren…",
+    "latest": "Je hebt de nieuwste versie.",
+    "updated": "Update opgeslagen. Wordt actief bij volgende opening.",
+    "updateFailed": "Update mislukt. Probeer later opnieuw."
+  }
+};
+
+function matchLanguage(value) {
+  if (!value || value === 'auto') return null;
+  const tag = String(value).toLowerCase().replaceAll('_', '-');
+  if (tag === 'nl' || tag.startsWith('nl-')) return 'nl';
+  if (tag === 'en' || tag.startsWith('en-')) return 'en';
+  return null;
+}
+
+function detectLanguage(list, fallback) {
+  const first = Array.isArray(list) ? list[0] : undefined;
+  return matchLanguage(first ?? fallback) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Belgium Company Car Benefit-in-Kind (ATN / VAA) calculation engine.
+// Legal basis: Art. 36 §2 WIB 92 (Income Tax Code), FPS Finance / FOD Financiën.
+// All monetary amounts are computed in integer EUR cents (1 EUR = 100 cents) to prevent rounding drift.
+
+const LAW_META = Object.freeze({
+  region: 'BE',
+  taxYear: '2025-2026',
+  effectiveFrom: '2025-01-01',
+  reviewDue: '2027-01-01',
+  authority: 'FOD Financiën / SPF Finances (Art. 36 §2 WIB 92)',
+  officialUrl: 'https://financien.belgium.be/nl/ondernemingen/personeel_en_loon/voordelen_van_alle_aard/bedrijfswagens'
+});
+
+const TAX_YEARS = Object.freeze({
+  2025: Object.freeze({
+    year: 2025,
+    refCo2Petrol: 71,
+    refCo2Diesel: 59,
+    minAnnualCents: 165000 // €1,650.00
+  }),
+  2026: Object.freeze({
+    year: 2026,
+    refCo2Petrol: 70,
+    refCo2Diesel: 58,
+    minAnnualCents: 169000 // €1,690.00
+  })
+});
+
+const AGE_BRACKETS = Object.freeze([
+  Object.freeze({ id: 'm0_12', minMonths: 1, maxMonths: 12, pct: 100 }),
+  Object.freeze({ id: 'm13_24', minMonths: 13, maxMonths: 24, pct: 94 }),
+  Object.freeze({ id: 'm25_36', minMonths: 25, maxMonths: 36, pct: 88 }),
+  Object.freeze({ id: 'm37_48', minMonths: 37, maxMonths: 48, pct: 82 }),
+  Object.freeze({ id: 'm49_60', minMonths: 49, maxMonths: 60, pct: 76 }),
+  Object.freeze({ id: 'm61_plus', minMonths: 61, maxMonths: Infinity, pct: 70 })
+]);
+
+const FUEL_TYPES = Object.freeze(['ev', 'petrol', 'diesel']);
+const CO2_MIN_TENTHS = 40;   // 4.0%
+const CO2_BASE_TENTHS = 55;  // 5.5%
+const CO2_MAX_TENTHS = 180;  // 18.0%
+const MAX_CATALOG_CENTS = 100_000_000; // €1,000,000.00
+const MAX_MARGINAL_BPS = 6500; // 65.00%
+
+const PRESETS = Object.freeze({
+  ev: Object.freeze({
+    id: 'ev',
+    taxYear: 2026,
+    catalogEur: 49990,
+    fuel: 'ev',
+    co2: 0,
+    agePct: 100,
+    fakeHybrid: false,
+    ownContribMonthlyEur: 0,
+    marginalRatePct: 53.5
+  }),
+  phev: Object.freeze({
+    id: 'phev',
+    taxYear: 2026,
+    catalogEur: 56500,
+    fuel: 'petrol',
+    co2: 19,
+    agePct: 100,
+    fakeHybrid: false,
+    ownContribMonthlyEur: 0,
+    marginalRatePct: 53.5
+  }),
+  petrol: Object.freeze({
+    id: 'petrol',
+    taxYear: 2026,
+    catalogEur: 34200,
+    fuel: 'petrol',
+    co2: 128,
+    agePct: 94,
+    fakeHybrid: false,
+    ownContribMonthlyEur: 0,
+    marginalRatePct: 53.5
+  }),
+  diesel: Object.freeze({
+    id: 'diesel',
+    taxYear: 2026,
+    catalogEur: 41000,
+    fuel: 'diesel',
+    co2: 115,
+    agePct: 76,
+    fakeHybrid: false,
+    ownContribMonthlyEur: 0,
+    marginalRatePct: 53.5
+  })
+});
+
+function isLeapYear(year) {
+  const y = Number(year);
+  return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+}
+
+function getDaysInYear(year) {
+  return isLeapYear(year) ? 366 : 365;
+}
+
+function parseIsoDateUtc(str) {
+  if (typeof str !== 'string') return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str.trim());
+  if (!m) return null;
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const d = Number(m[3]);
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+  const ts = Date.UTC(y, mo - 1, d);
+  const check = new Date(ts);
+  if (check.getUTCFullYear() !== y || check.getUTCMonth() !== mo - 1 || check.getUTCDate() !== d) {
+    return null;
+  }
+  return { year: y, month: mo, day: d, utcMs: ts };
+}
+
+function todayUtcIso(now = new Date()) {
+  const d = now instanceof Date ? now : new Date(now);
+  if (Number.isNaN(d.getTime())) return '2026-01-01';
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(d.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function isLawReviewDue(now = new Date()) {
+  const current = parseIsoDateUtc(todayUtcIso(now));
+  const due = parseIsoDateUtc(LAW_META.reviewDue);
+  if (!current || !due) return false;
+  return current.utcMs > due.utcMs;
+}
+
+// Art. 36 §2 WIB 92: each started month from first registration counts as a full month.
+function computeStartedMonths(firstRegIso, calcIso) {
+  const reg = parseIsoDateUtc(firstRegIso);
+  const calc = parseIsoDateUtc(calcIso);
+  if (!reg || !calc) return 1;
+  if (calc.utcMs <= reg.utcMs) return 1;
+  const months = (calc.year - reg.year) * 12 + (calc.month - reg.month) + 1;
+  return Math.max(1, months);
+}
+
+function agePctFromMonths(startedMonths) {
+  const m = Math.max(1, Math.floor(Number(startedMonths) || 1));
+  for (const b of AGE_BRACKETS) {
+    if (m >= b.minMonths && m <= b.maxMonths) return b.pct;
+  }
+  return 70;
+}
+
+function clampCentsFromEur(val, fallbackCents = 0, maxCents = MAX_CATALOG_CENTS) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallbackCents;
+  return Math.min(maxCents, Math.max(0, Math.round(n * 100)));
+}
+
+function clampCo2(val, fallback = 0) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(500, Math.max(0, Math.round(n)));
+}
+
+function clampAgePct(val) {
+  const n = Number(val);
+  const valid = AGE_BRACKETS.find(b => b.pct === n);
+  return valid ? valid.pct : 100;
+}
+
+function normalizeConfig(input = {}) {
+  const taxYear = Number(input.taxYear) === 2025 ? 2025 : 2026;
+  const daysInYear = getDaysInYear(taxYear);
+  const fuel = FUEL_TYPES.includes(input.fuel) ? input.fuel : 'ev';
+  const catalogCents = input.catalogCents !== undefined
+    ? Math.min(MAX_CATALOG_CENTS, Math.max(0, Math.round(Number(input.catalogCents) || 0)))
+    : clampCentsFromEur(input.catalogEur, 4999000);
+  const co2 = fuel === 'ev' ? 0 : clampCo2(input.co2, fuel === 'diesel' ? 115 : 128);
+  const fakeHybrid = fuel !== 'ev' && Boolean(input.fakeHybrid);
+  const agePct = clampAgePct(input.agePct);
+  const ownContribMonthlyCents = input.ownContribMonthlyCents !== undefined
+    ? Math.min(MAX_CATALOG_CENTS, Math.max(0, Math.round(Number(input.ownContribMonthlyCents) || 0)))
+    : clampCentsFromEur(input.ownContribMonthlyEur, 0);
+
+  let daysAvailable = Math.round(Number(input.daysAvailable));
+  if (!Number.isFinite(daysAvailable) || daysAvailable < 1) daysAvailable = daysInYear;
+  if (daysAvailable > daysInYear) daysAvailable = daysInYear;
+
+  const rawMarginal = (input.marginalRatePct === undefined || input.marginalRatePct === null || input.marginalRatePct === '')
+    ? 53.5
+    : Number(input.marginalRatePct);
+  let marginalBps = Number.isFinite(rawMarginal) ? Math.round(rawMarginal * 100) : 5350;
+  if (marginalBps < 0) marginalBps = 0;
+  if (marginalBps > MAX_MARGINAL_BPS) marginalBps = MAX_MARGINAL_BPS;
+
+  const firstRegDate = parseIsoDateUtc(input.firstRegDate) ? input.firstRegDate : `${taxYear}-01-15`;
+  const calcDate = parseIsoDateUtc(input.calcDate) ? input.calcDate : `${taxYear}-06-01`;
+  const useExactDates = Boolean(input.useExactDates);
+
+  return {
+    taxYear,
+    daysInYear,
+    fuel,
+    catalogCents,
+    co2,
+    fakeHybrid,
+    agePct,
+    ownContribMonthlyCents,
+    daysAvailable,
+    marginalBps,
+    firstRegDate,
+    calcDate,
+    useExactDates
+  };
+}
+
+function getRefCo2(taxYear, fuel) {
+  const params = TAX_YEARS[taxYear] || TAX_YEARS[2026];
+  if (fuel === 'diesel') return params.refCo2Diesel;
+  if (fuel === 'petrol') return params.refCo2Petrol;
+  return params.refCo2Petrol;
+}
+
+function computeCo2Tenths(fuel, co2, refCo2, fakeHybrid) {
+  if (fuel === 'ev') {
+    return { effectiveCo2: 0, rawTenths: CO2_MIN_TENTHS, co2Tenths: CO2_MIN_TENTHS, clamped: 'min' };
+  }
+  const effectiveCo2 = fakeHybrid ? Math.round(co2 * 2.5) : co2;
+  const rawTenths = CO2_BASE_TENTHS + (effectiveCo2 - refCo2);
+  let co2Tenths = rawTenths;
+  let clamped = 'none';
+  if (rawTenths <= CO2_MIN_TENTHS) {
+    co2Tenths = CO2_MIN_TENTHS;
+    clamped = 'min';
+  } else if (rawTenths >= CO2_MAX_TENTHS) {
+    co2Tenths = CO2_MAX_TENTHS;
+    clamped = 'max';
+  }
+  return { effectiveCo2, rawTenths, co2Tenths, clamped };
+}
+
+function calculateAtn(input = {}) {
+  const cfg = normalizeConfig(input);
+  const yearParams = TAX_YEARS[cfg.taxYear];
+  const startedMonths = cfg.useExactDates ? computeStartedMonths(cfg.firstRegDate, cfg.calcDate) : null;
+  const effectiveAgePct = cfg.useExactDates ? agePctFromMonths(startedMonths) : cfg.agePct;
+
+  const refCo2 = getRefCo2(cfg.taxYear, cfg.fuel);
+  const co2Info = computeCo2Tenths(cfg.fuel, cfg.co2, refCo2, cfg.fakeHybrid);
+
+  // Depreciated catalogue value in integer cents
+  const depreciatedCatalogCents = Math.round((cfg.catalogCents * effectiveAgePct) / 100);
+
+  // Full-year formula VAA = Catalog * Age% * (6/7) * (CO2_tenths / 1000)
+  // Compute in single rational division before rounding to avoid compounding drift.
+  const fullYearFormulaCents = Math.round(
+    (cfg.catalogCents * effectiveAgePct * 6 * co2Info.co2Tenths) / (100 * 7 * 1000)
+  );
+  const minAnnualCents = yearParams.minAnnualCents;
+  const fullYearMinApplied = fullYearFormulaCents < minAnnualCents;
+  const fullYearGrossCents = Math.max(fullYearFormulaCents, minAnnualCents);
+
+  // Own contribution deduction (monthly * 12)
+  const fullYearOwnContribCents = cfg.ownContribMonthlyCents * 12;
+  const fullYearNetCents = Math.max(0, fullYearGrossCents - fullYearOwnContribCents);
+  const monthlyNetCents = Math.round(fullYearNetCents / 12);
+
+  // Pro-rata for daysAvailable / daysInYear (using exact calendar day ratio)
+  const isProRata = cfg.daysAvailable < cfg.daysInYear;
+  const proRataFormulaCents = isProRata
+    ? Math.round((fullYearFormulaCents * cfg.daysAvailable) / cfg.daysInYear)
+    : fullYearFormulaCents;
+  const proRataMinCents = isProRata
+    ? Math.round((minAnnualCents * cfg.daysAvailable) / cfg.daysInYear)
+    : minAnnualCents;
+  const periodMinApplied = proRataFormulaCents < proRataMinCents;
+  const periodGrossCents = Math.max(proRataFormulaCents, proRataMinCents);
+  const periodOwnContribCents = isProRata
+    ? Math.round((fullYearOwnContribCents * cfg.daysAvailable) / cfg.daysInYear)
+    : fullYearOwnContribCents;
+  const periodNetCents = Math.max(0, periodGrossCents - periodOwnContribCents);
+
+  // Estimated employee net tax impact at marginal tax rate (incl. municipal surcharge)
+  const estAnnualTaxCents = Math.round((periodNetCents * cfg.marginalBps) / 10000);
+  const estMonthlyTaxCents = Math.round(
+    (Math.round((fullYearNetCents * cfg.marginalBps) / 10000)) / 12
+  );
+
+  // Year-over-year comparison (2025 vs 2026) under identical vehicle specs
+  const otherYear = cfg.taxYear === 2026 ? 2025 : 2026;
+  const otherRefCo2 = getRefCo2(otherYear, cfg.fuel);
+  const otherCo2Info = computeCo2Tenths(cfg.fuel, cfg.co2, otherRefCo2, cfg.fakeHybrid);
+  const otherFormulaCents = Math.round(
+    (cfg.catalogCents * effectiveAgePct * 6 * otherCo2Info.co2Tenths) / (100 * 7 * 1000)
+  );
+  const otherFullYearGrossCents = Math.max(otherFormulaCents, TAX_YEARS[otherYear].minAnnualCents);
+  const otherFullYearNetCents = Math.max(0, otherFullYearGrossCents - fullYearOwnContribCents);
+  const deltaVsOtherYearCents = fullYearNetCents - otherFullYearNetCents;
+
+  return {
+    config: cfg,
+    startedMonths,
+    effectiveAgePct,
+    refCo2,
+    effectiveCo2: co2Info.effectiveCo2,
+    co2Tenths: co2Info.co2Tenths,
+    co2Clamped: co2Info.clamped,
+    depreciatedCatalogCents,
+    fullYearFormulaCents,
+    minAnnualCents,
+    fullYearMinApplied,
+    fullYearGrossCents,
+    fullYearOwnContribCents,
+    fullYearNetCents,
+    monthlyNetCents,
+    isProRata,
+    proRataMinCents,
+    periodMinApplied,
+    periodGrossCents,
+    periodOwnContribCents,
+    periodNetCents,
+    estAnnualTaxCents,
+    estMonthlyTaxCents,
+    otherYear,
+    otherFullYearNetCents,
+    deltaVsOtherYearCents
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    LAW_META,
+    TAX_YEARS,
+    AGE_BRACKETS,
+    FUEL_TYPES,
+    PRESETS,
+    CO2_MIN_TENTHS,
+    CO2_BASE_TENTHS,
+    CO2_MAX_TENTHS,
+    isLeapYear,
+    getDaysInYear,
+    parseIsoDateUtc,
+    todayUtcIso,
+    isLawReviewDue,
+    computeStartedMonths,
+    agePctFromMonths,
+    clampCentsFromEur,
+    normalizeConfig,
+    getRefCo2,
+    computeCo2Tenths,
+    calculateAtn
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const langStorageKey = 'be-atn-car.language';
+const stateStorageKey = 'be-atn-car.state';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const toastUndo = el('toastUndo');
+
+let toastTimer = 0;
+let undoHandler = null;
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? (options.onUndo ? 4500 : 1800);
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  undoHandler = typeof options.onUndo === 'function' ? options.onUndo : null;
+  if (toastUndo) {
+    toastUndo.hidden = !undoHandler;
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+    undoHandler = null;
+    if (toastUndo) toastUndo.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+if (toastUndo) {
+  toastUndo.onclick = () => {
+    const fn = undoHandler;
+    undoHandler = null;
+    clearTimeout(toastTimer);
+    toast.classList.remove('show');
+    toastUndo.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+    if (fn) fn();
+  };
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:be-atn-car:v002:' + langStorageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+const DEFAULT_STATE = {
+  presetId: 'ev',
+  taxYear: 2026,
+  catalogEur: 49990,
+  fuel: 'ev',
+  co2: 0,
+  agePct: 100,
+  ownContribMonthlyEur: 0,
+  daysAvailable: 365,
+  marginalRatePct: 53.5,
+  fakeHybrid: false,
+  useExactDates: false,
+  firstRegDate: '2026-01-15',
+  calcDate: '2026-06-01'
+};
+
+let state = { ...DEFAULT_STATE };
+let activeTab = 'calc';
+
+function loadInitialState() {
+  // Prefer privacy-safe URL hash params if shared, else localStorage, else Belgian EV preset.
+  try {
+    const rawHash = location.hash && location.hash.startsWith('#') ? location.hash.slice(1) : '';
+    if (rawHash && rawHash.includes('=')) {
+      const hp = new URLSearchParams(rawHash);
+      const parsed = {};
+      if (hp.has('y')) parsed.taxYear = Number(hp.get('y'));
+      if (hp.has('v')) parsed.catalogEur = Number(hp.get('v'));
+      if (hp.has('f')) parsed.fuel = hp.get('f');
+      if (hp.has('c')) parsed.co2 = Number(hp.get('c'));
+      if (hp.has('a')) parsed.agePct = Number(hp.get('a'));
+      if (hp.has('o')) parsed.ownContribMonthlyEur = Number(hp.get('o'));
+      if (hp.has('d')) parsed.daysAvailable = Number(hp.get('d'));
+      if (hp.has('m')) parsed.marginalRatePct = Number(hp.get('m'));
+      if (hp.has('fh')) parsed.fakeHybrid = hp.get('fh') === '1';
+      if (hp.has('p')) parsed.presetId = hp.get('p');
+      if (Object.keys(parsed).length > 0) {
+        const norm = normalizeConfig({ ...DEFAULT_STATE, ...parsed });
+        state = {
+          presetId: parsed.presetId || '',
+          taxYear: norm.taxYear,
+          catalogEur: norm.catalogCents / 100,
+          fuel: norm.fuel,
+          co2: norm.co2,
+          agePct: norm.agePct,
+          ownContribMonthlyEur: norm.ownContribMonthlyCents / 100,
+          daysAvailable: norm.daysAvailable,
+          marginalRatePct: norm.marginalBps / 100,
+          fakeHybrid: norm.fakeHybrid,
+          useExactDates: false,
+          firstRegDate: norm.firstRegDate,
+          calcDate: norm.calcDate
+        };
+        return;
+      }
+    }
+  } catch {}
+  try {
+    const saved = localStorage.getItem('archive:be-atn-car:v002:' + stateStorageKey);
+    if (saved) {
+      const raw = JSON.parse(saved);
+      if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+        const norm = normalizeConfig({ ...DEFAULT_STATE, ...raw });
+        state = {
+          presetId: typeof raw.presetId === 'string' ? raw.presetId : '',
+          taxYear: norm.taxYear,
+          catalogEur: norm.catalogCents / 100,
+          fuel: norm.fuel,
+          co2: norm.co2,
+          agePct: norm.agePct,
+          ownContribMonthlyEur: norm.ownContribMonthlyCents / 100,
+          daysAvailable: norm.daysAvailable,
+          marginalRatePct: norm.marginalBps / 100,
+          fakeHybrid: norm.fakeHybrid,
+          useExactDates: norm.useExactDates,
+          firstRegDate: norm.firstRegDate,
+          calcDate: norm.calcDate
+        };
+      }
+    }
+  } catch {}
+}
+
+function saveState() {
+  try { localStorage.setItem('archive:be-atn-car:v002:' + stateStorageKey, JSON.stringify(state)); } catch {}
+}
+
+function formatEur(cents, lang) {
+  const num = cents / 100;
+  try {
+    return new Intl.NumberFormat(lang === 'nl' ? 'nl-BE' : 'en-BE', {
+      style: 'currency',
+      currency: 'EUR',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(num);
+  } catch {
+    return '€ ' + num.toFixed(2);
+  }
+}
+
+function formatPct(tenthsOrVal, lang, decimals = 1) {
+  const str = Number(tenthsOrVal).toFixed(decimals);
+  return (lang === 'nl' ? str.replace('.', ',') : str) + '%';
+}
+
+function formatMsg(template, vars) {
+  let out = String(template || '');
+  for (const [k, v] of Object.entries(vars || {})) {
+    out = out.replaceAll('{' + k + '}', String(v));
+  }
+  return out;
+}
+
+function syncInputsFromState() {
+  el('catalogInput').value = String(state.catalogEur);
+  el('co2Input').value = String(state.fuel === 'ev' ? 0 : state.co2);
+  el('co2Input').disabled = state.fuel === 'ev';
+  el('ownContribInput').value = String(state.ownContribMonthlyEur);
+  el('daysInput').value = String(state.daysAvailable);
+  el('daysInput').max = String(getDaysInYear(state.taxYear));
+  el('marginalInput').value = String(state.marginalRatePct);
+  el('fakeHybridCheck').checked = Boolean(state.fakeHybrid);
+  el('fakeHybridCheck').disabled = state.fuel === 'ev';
+  el('useExactDatesCheck').checked = Boolean(state.useExactDates);
+  el('firstRegInput').value = state.firstRegDate;
+  el('calcDateInput').value = state.calcDate;
+  el('exactDatesRow').hidden = !state.useExactDates;
+}
+
+function setMobileTab(tab) {
+  activeTab = tab === 'result' ? 'result' : 'calc';
+  const isCalc = activeTab === 'calc';
+  el('tabCalc').setAttribute('aria-selected', String(isCalc));
+  el('tabResult').setAttribute('aria-selected', String(!isCalc));
+  el('panelCalc').classList.toggle('is-active', isCalc);
+  el('panelResult').classList.toggle('is-active', !isCalc);
+}
+
+function checkCatalogue() {
+  const input = el('catalogInput');
+  const ok = input.value !== '' && input.validity.valid;
+  input.setAttribute('aria-invalid', String(!ok));
+  el('catalogLimit').textContent = (ok ? '' : currentLang() === 'nl' ? 'Ongeldige prijs. ' : 'Invalid price. ') + '€ 0 – 1 000 000';
+  document.body.classList.toggle('invalid-price', !ok);
+  el('tabResult').disabled = !ok;
+  return ok;
+}
+
+function render() {
+  if (!checkCatalogue()) return;
+  const lang = currentLang();
+  const t = messages[lang];
+  const res = calculateAtn(state);
+
+  // Law expiry check (R130)
+  const expired = isLawReviewDue(new Date());
+  const banner = el('lawExpiredBanner');
+  banner.hidden = !expired;
+  if (expired) {
+    el('lawExpiredText').textContent = formatMsg(t.lawExpiredBanner, { year: LAW_META.taxYear });
+  }
+
+  // Pressed states for presets, tax year, fuel, age brackets
+  for (const pid of ['ev', 'phev', 'petrol', 'diesel']) {
+    const btn = el('preset' + pid[0].toUpperCase() + pid.slice(1));
+    if (btn) btn.setAttribute('aria-pressed', String(state.presetId === pid));
+  }
+  el('year2026').setAttribute('aria-pressed', String(res.config.taxYear === 2026));
+  el('year2025').setAttribute('aria-pressed', String(res.config.taxYear === 2025));
+  el('fuelEv').setAttribute('aria-pressed', String(res.config.fuel === 'ev'));
+  el('fuelPetrol').setAttribute('aria-pressed', String(res.config.fuel === 'petrol'));
+  el('fuelDiesel').setAttribute('aria-pressed', String(res.config.fuel === 'diesel'));
+
+  for (const b of AGE_BRACKETS) {
+    const ageBtn = el('age' + b.pct);
+    if (ageBtn) {
+      ageBtn.setAttribute('aria-pressed', String(res.effectiveAgePct === b.pct));
+      ageBtn.disabled = res.config.useExactDates;
+    }
+  }
+
+  // Started months hint when exact dates enabled
+  const smNote = el('startedMonthsNote');
+  if (res.config.useExactDates && res.startedMonths !== null) {
+    smNote.hidden = false;
+    smNote.textContent = formatMsg(t.startedMonthsNote, {
+      months: res.startedMonths,
+      pct: res.effectiveAgePct
+    });
+  } else {
+    smNote.hidden = true;
+  }
+
+  // CO2 pills & ref note
+  const co2PctStr = formatPct(res.co2Tenths / 10, lang, 1);
+  el('co2PctPill').textContent = co2PctStr;
+  el('co2RefNote').textContent = res.config.fuel === 'ev'
+    ? t.co2EvNote
+    : formatMsg(t.co2RefNote, { year: res.config.taxYear, ref: res.refCo2 });
+
+  // Hero & mobile live strip
+  const monthlyStr = formatEur(res.monthlyNetCents, lang);
+  const annualStr = formatEur(res.fullYearNetCents, lang);
+  el('stripMonthlyVaa').textContent = monthlyStr;
+  el('stripAnnualVaa').textContent = annualStr;
+  el('monthlyVaaOut').textContent = monthlyStr;
+  el('annualVaaOut').textContent = annualStr;
+
+  const pill = el('statusPill');
+  pill.classList.toggle('is-warn', res.fullYearMinApplied || res.co2Clamped === 'max');
+  if (res.fullYearMinApplied) {
+    pill.textContent = formatMsg(t.statusMinApplied, {
+      min: (res.minAnnualCents / 100).toLocaleString(lang === 'nl' ? 'nl-BE' : 'en-BE')
+    });
+  } else if (res.config.fuel === 'ev') {
+    pill.textContent = t.statusEvFloor;
+  } else if (res.co2Clamped === 'max') {
+    pill.textContent = t.statusCapMax;
+  } else {
+    pill.textContent = formatMsg(t.statusStandard, { pct: co2PctStr.replace('%', ''), age: res.effectiveAgePct });
+  }
+
+  const rateStr = formatPct(res.config.marginalBps / 100, lang, 1);
+  el('taxImpactLabel').textContent = formatMsg(t.heroTaxLabel, { rate: rateStr.replace('%', '') });
+  el('monthlyTaxOut').textContent = formatEur(res.estMonthlyTaxCents, lang);
+  el('annualTaxSub').textContent = formatMsg(t.heroTaxSub, { annual: formatEur(res.estAnnualTaxCents, lang) });
+
+  const prNote = el('proRataNote');
+  if (res.isProRata) {
+    prNote.hidden = false;
+    prNote.textContent = formatMsg(t.proRataNote, {
+      days: res.config.daysAvailable,
+      totalDays: res.config.daysInYear,
+      amount: formatEur(res.periodNetCents, lang)
+    });
+  } else {
+    prNote.hidden = true;
+  }
+
+  // Trace table
+  el('dtCatalog').textContent = formatMsg(t.stepCatalog, { age: res.effectiveAgePct });
+  el('ddCatalog').textContent = formatEur(res.depreciatedCatalogCents, lang);
+  el('ddCo2').textContent = co2PctStr;
+  el('ddFormula').textContent = formatEur(res.fullYearFormulaCents, lang);
+  el('dtMinFloor').textContent = formatMsg(t.stepMinFloor, { year: res.config.taxYear });
+  el('ddMinFloor').textContent = formatEur(res.minAnnualCents, lang);
+
+  const ownRow = el('rowOwnContrib');
+  if (res.fullYearOwnContribCents > 0) {
+    ownRow.hidden = false;
+    el('ddOwnContrib').textContent = '− ' + formatEur(res.fullYearOwnContribCents, lang);
+  } else {
+    ownRow.hidden = true;
+  }
+  el('ddTotal').textContent = annualStr;
+
+  const deltaSign = res.deltaVsOtherYearCents > 0 ? '+' : res.deltaVsOtherYearCents < 0 ? '−' : '±';
+  const deltaAbs = formatEur(Math.abs(res.deltaVsOtherYearCents), lang);
+  el('compareLine').textContent = formatMsg(t.compareLine, {
+    otherYear: res.otherYear,
+    otherVal: formatEur(res.otherFullYearNetCents, lang),
+    delta: deltaSign + deltaAbs,
+    year: res.config.taxYear
+  });
+
+  el('printHeaderSub').textContent = formatMsg(t.printHeaderSub, { year: res.config.taxYear });
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    el(id).setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (t[key] !== undefined) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'be-atn-car', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+function buildSharePayload() {
+  const lang = currentLang();
+  const res = calculateAtn(state);
+  const params = new URLSearchParams({
+    y: String(res.config.taxYear),
+    v: String(res.config.catalogCents / 100),
+    f: res.config.fuel,
+    c: String(res.config.co2),
+    a: String(res.effectiveAgePct),
+    o: String(res.config.ownContribMonthlyCents / 100),
+    d: String(res.config.daysAvailable),
+    m: String(res.config.marginalBps / 100),
+    fh: res.config.fakeHybrid ? '1' : '0'
+  });
+  if (state.presetId) params.set('p', state.presetId);
+  const baseUrl = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+  const shareUrl = baseUrl ? `${baseUrl}#${params.toString()}` : '';
+  const line = lang === 'nl'
+    ? `BE VAA/ATN (${res.config.taxYear}): ${formatEur(res.monthlyNetCents, lang)}/mnd (${formatEur(res.fullYearNetCents, lang)}/jr) — Catalogus ${formatEur(res.config.catalogCents, lang)}, ${res.config.fuel.toUpperCase()} ${res.config.co2} g/km, ${res.effectiveAgePct}%`
+    : `BE VAA/ATN (${res.config.taxYear}): ${formatEur(res.monthlyNetCents, lang)}/mo (${formatEur(res.fullYearNetCents, lang)}/yr) — Catalogue ${formatEur(res.config.catalogCents, lang)}, ${res.config.fuel.toUpperCase()} ${res.config.co2} g/km, ${res.effectiveAgePct}%`;
+  return { shareUrl, text: shareUrl ? `${line}\n${shareUrl}` : line, title: document.title };
+}
+
+async function copyTextSafe(text) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {}
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+// Event Wiring
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:be-atn-car:v002:' + langStorageKey, choice);
+    else localStorage.removeItem('archive:be-atn-car:v002:' + langStorageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+el('tabCalc').onclick = () => setMobileTab('calc');
+el('tabResult').onclick = () => setMobileTab('result');
+el('stripViewBtn').onclick = () => setMobileTab('result');
+
+for (const pid of ['ev', 'phev', 'petrol', 'diesel']) {
+  el('preset' + pid[0].toUpperCase() + pid.slice(1)).onclick = () => {
+    const p = PRESETS[pid];
+    state = {
+      ...state,
+      presetId: p.id,
+      taxYear: p.taxYear,
+      catalogEur: p.catalogEur,
+      fuel: p.fuel,
+      co2: p.co2,
+      agePct: p.agePct,
+      fakeHybrid: p.fakeHybrid,
+      ownContribMonthlyEur: p.ownContribMonthlyEur,
+      marginalRatePct: p.marginalRatePct,
+      daysAvailable: getDaysInYear(p.taxYear),
+      useExactDates: false
+    };
+    syncInputsFromState();
+    saveState();
+    render();
+  };
+}
+
+for (const yr of [2026, 2025]) {
+  el('year' + yr).onclick = () => {
+    const prevDays = getDaysInYear(state.taxYear);
+    const nextDays = getDaysInYear(yr);
+    state.taxYear = yr;
+    if (state.daysAvailable === prevDays || state.daysAvailable > nextDays) {
+      state.daysAvailable = nextDays;
+    }
+    state.presetId = '';
+    syncInputsFromState();
+    saveState();
+    render();
+  };
+}
+
+for (const f of ['ev', 'petrol', 'diesel']) {
+  el('fuel' + f[0].toUpperCase() + f.slice(1)).onclick = () => {
+    state.fuel = f;
+    if (f === 'ev') {
+      state.co2 = 0;
+      state.fakeHybrid = false;
+    } else if (state.co2 === 0) {
+      state.co2 = f === 'diesel' ? 115 : 128;
+    }
+    state.presetId = '';
+    syncInputsFromState();
+    saveState();
+    render();
+  };
+}
+
+for (const b of AGE_BRACKETS) {
+  el('age' + b.pct).onclick = () => {
+    state.agePct = b.pct;
+    state.useExactDates = false;
+    state.presetId = '';
+    syncInputsFromState();
+    saveState();
+    render();
+  };
+}
+
+el('catalogInput').oninput = () => {
+  if (!checkCatalogue()) return;
+  state.catalogEur = el('catalogInput').valueAsNumber;
+  state.presetId = '';
+  saveState();
+  render();
+};
+
+el('co2Input').oninput = () => {
+  const val = Number(el('co2Input').value);
+  state.co2 = Number.isFinite(val) && val >= 0 ? Math.min(500, Math.round(val)) : 0;
+  state.presetId = '';
+  saveState();
+  render();
+};
+
+el('ownContribInput').oninput = () => {
+  const val = Number(el('ownContribInput').value);
+  state.ownContribMonthlyEur = Number.isFinite(val) && val >= 0 ? Math.min(10000, val) : 0;
+  state.presetId = '';
+  saveState();
+  render();
+};
+
+el('marginalInput').oninput = () => {
+  const val = Number(el('marginalInput').value);
+  state.marginalRatePct = Number.isFinite(val) && val >= 0 ? Math.min(65, val) : 0;
+  saveState();
+  render();
+};
+
+el('daysInput').oninput = () => {
+  const maxD = getDaysInYear(state.taxYear);
+  const val = Number(el('daysInput').value);
+  state.daysAvailable = Number.isFinite(val) && val >= 1 ? Math.min(maxD, Math.round(val)) : maxD;
+  saveState();
+  render();
+};
+
+el('fakeHybridCheck').onchange = () => {
+  state.fakeHybrid = el('fakeHybridCheck').checked;
+  state.presetId = '';
+  saveState();
+  render();
+};
+
+el('useExactDatesCheck').onchange = () => {
+  state.useExactDates = el('useExactDatesCheck').checked;
+  el('exactDatesRow').hidden = !state.useExactDates;
+  saveState();
+  render();
+};
+
+el('firstRegInput').onchange = () => {
+  if (el('firstRegInput').value) state.firstRegDate = el('firstRegInput').value;
+  saveState();
+  render();
+};
+
+el('calcDateInput').onchange = () => {
+  if (el('calcDateInput').value) state.calcDate = el('calcDateInput').value;
+  saveState();
+  render();
+};
+
+el('shareBtn').onclick = async () => {
+  const t = messages[currentLang()];
+  const payload = buildSharePayload();
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share(payload.shareUrl
+        ? { title: payload.title, text: payload.text, url: payload.shareUrl }
+        : { title: payload.title, text: payload.text });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  const ok = await copyTextSafe(payload.text);
+  showToast(ok ? t.shareCopied : t.shareFailed);
+};
+
+el('copyBtn').onclick = async () => {
+  const lang = currentLang();
+  const t = messages[lang];
+  const res = calculateAtn(state);
+  const lines = [
+    `${t.printHeaderTitle} (${res.config.taxYear})`,
+    `${t.catalogLabel}: ${formatEur(res.config.catalogCents, lang)} · ${t.ageLabel}: ${res.effectiveAgePct}%`,
+    `CO₂: ${res.effectiveCo2} g/km (${formatPct(res.co2Tenths / 10, lang, 1)}) · Ref: ${res.refCo2} g/km`,
+    `${t.heroMonthlyLabel}: ${formatEur(res.monthlyNetCents, lang)}`,
+    `${t.heroAnnualLabel}: ${formatEur(res.fullYearNetCents, lang)}`,
+    `${formatMsg(t.heroTaxLabel, { rate: formatPct(res.config.marginalBps / 100, lang, 1).replace('%', '') })}: ${formatEur(res.estMonthlyTaxCents, lang)}${lang === 'nl' ? '/mnd' : '/mo'}`,
+    t.disclaimerText
+  ].join('\n');
+  const ok = await copyTextSafe(lines);
+  showToast(ok ? t.copied : t.shareFailed);
+};
+
+el('printBtn').onclick = () => {
+  window.print();
+};
+
+el('resetBtn').onclick = () => {
+  const t = messages[currentLang()];
+  const snapshot = { ...state };
+  state = { ...DEFAULT_STATE };
+  syncInputsFromState();
+  saveState();
+  render();
+  showToast(t.resetToast, {
+    onUndo: () => {
+      state = snapshot;
+      syncInputsFromState();
+      saveState();
+      render();
+      showToast(messages[currentLang()].restored);
+    }
+  });
+};
+
+loadInitialState();
+syncInputsFromState();
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'be-atn-car-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>

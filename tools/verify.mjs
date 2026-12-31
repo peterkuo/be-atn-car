@@ -413,6 +413,27 @@ test('qr.js helper must be called directly instead of QrEncode.encodeQR', () => 
   }
 });
 
+test('calculator-kit oracle dataset, P1-001 invalid retraction, and P2-001 delta sign direction', () => {
+  const oracleDoc = JSON.parse(read('tools/oracles/index.json'));
+  assert.equal(oracleDoc.appId, 'be-atn-car');
+  for (const oc of oracleDoc.cases) {
+    const res = calc.evaluateAtnStrict(oc.input, { evaluationDate: oc.evaluationDate });
+    assert.equal(res.actionsAllowed, true, oc.id + ' should succeed');
+    for (const [k, want] of Object.entries(oc.expected)) {
+      assert.equal(String(res.snapshot.outputs[k]), String(want), `${oc.id}.${k}`);
+    }
+  }
+  for (const bad of ['', '-0.01', '1000000.01', '1e5', '1,23']) {
+    const res = calc.evaluateAtnStrict({ ...oracleDoc.cases[0].input, catalogValue: bad });
+    assert.equal(res.actionsAllowed, false, 'Expected invalid retraction for ' + bad);
+    assert.equal(res.snapshot, null, 'Expected null snapshot for ' + bad);
+  }
+  const ev26 = calc.calculateAtn({ taxYear: 2026, catalogEur: 40000, fuel: 'ev', co2: 0, agePct: 100 });
+  assert.equal(ev26.otherMinusCurrentCents, -4000);
+  const appCode = read('app.js');
+  assert.match(appCode, /res\.deltaVsOtherYearCents\s*<\s*0\s*\?\s*'\+'\s*:\s*res\.deltaVsOtherYearCents\s*>\s*0\s*\?\s*'−'\s*:\s*'±'/);
+});
+
 test('interactive controls with ids in index.html are wired in scripts', () => {
   const html = read('index.html');
   const scripts = readdirSync('.').filter(f => f.endsWith('.js') && f !== 'sw.js').map(read).join('\n');

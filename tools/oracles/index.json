@@ -1,0 +1,694 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "be-atn-car",
+  "cases": [
+    {
+      "id": "BE-ATN-CAR-SPOT-1",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "be-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "LAW-SPEC Case 1"
+      ],
+      "input": {
+        "taxYear": "2026",
+        "catalogValue": "50000.00",
+        "fuelType": "ev",
+        "co2GPerKm": "0",
+        "agePct": "100",
+        "ownContribMonthly": "0",
+        "daysAvailable": "365",
+        "marginalRatePct": "53.5",
+        "fakeHybrid": false
+      },
+      "expected": {
+        "co2Tenths": "40",
+        "fullYearFormulaCents": "171429",
+        "fullYearMinApplied": false,
+        "fullYearNetCents": "171429",
+        "monthlyNetCents": "14286",
+        "estAnnualTaxCents": "91715",
+        "estMonthlyTaxCents": "7643"
+      },
+      "derivation": [
+        "EV fixed CO2 percentage = 4.0% (40 tenths)",
+        "raw = 50000.00 * 1.00 * (6/7) * 0.04 = 1714.285714... EUR",
+        "round_half_up = 1714.29 EUR (171429 cents) >= 1690.00 EUR minimum",
+        "monthly = round_half_up(171429 / 12) = 14286 cents"
+      ]
+    },
+    {
+      "id": "BE-ATN-CAR-SPOT-2",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "be-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "LAW-SPEC Case 2"
+      ],
+      "input": {
+        "taxYear": "2026",
+        "catalogValue": "40000.00",
+        "fuelType": "ev",
+        "co2GPerKm": "0",
+        "agePct": "100",
+        "ownContribMonthly": "0",
+        "daysAvailable": "365",
+        "marginalRatePct": "53.5",
+        "fakeHybrid": false
+      },
+      "expected": {
+        "co2Tenths": "40",
+        "fullYearFormulaCents": "137143",
+        "fullYearMinApplied": true,
+        "fullYearNetCents": "169000",
+        "monthlyNetCents": "14083",
+        "otherYear": "2025",
+        "otherFullYearNetCents": "165000",
+        "deltaVsOtherYearCents": "4000",
+        "otherMinusCurrentCents": "-4000"
+      },
+      "derivation": [
+        "raw = 40000.00 * 1.00 * (6/7) * 0.04 = 1371.428571... -> 137143 cents",
+        "137143 < 169000 (2026 minimum) -> annual VAA = 169000 cents (1690.00 EUR)",
+        "2025 equivalent minimum = 165000 cents; 2025 minus 2026 = -4000 cents (-40.00 EUR)"
+      ]
+    },
+    {
+      "id": "BE-ATN-CAR-SPOT-3",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "be-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "LAW-SPEC Case 3"
+      ],
+      "input": {
+        "taxYear": "2026",
+        "catalogValue": "40000.00",
+        "fuelType": "petrol",
+        "co2GPerKm": "70",
+        "agePct": "100",
+        "ownContribMonthly": "0",
+        "daysAvailable": "365",
+        "marginalRatePct": "53.5",
+        "fakeHybrid": false
+      },
+      "expected": {
+        "refCo2": "70",
+        "co2Tenths": "55",
+        "fullYearFormulaCents": "188571",
+        "fullYearMinApplied": false,
+        "fullYearNetCents": "188571",
+        "otherFullYearNetCents": "185143",
+        "deltaVsOtherYearCents": "3428",
+        "otherMinusCurrentCents": "-3428"
+      },
+      "derivation": [
+        "2026 petrol reference CO2 = 70 g/km -> base 5.5% (55 tenths)",
+        "raw = 40000.00 * 1.00 * (6/7) * 0.055 = 1885.714285... -> 188571 cents",
+        "2025 petrol ref = 71 g/km -> 5.4% -> 185142.857... -> 185143 cents"
+      ]
+    },
+    {
+      "id": "BE-ATN-CAR-SPOT-4",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "be-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "LAW-SPEC Case 4"
+      ],
+      "input": {
+        "taxYear": "2026",
+        "catalogValue": "40000.00",
+        "fuelType": "diesel",
+        "co2GPerKm": "108",
+        "agePct": "100",
+        "ownContribMonthly": "0",
+        "daysAvailable": "365",
+        "marginalRatePct": "53.5",
+        "fakeHybrid": false
+      },
+      "expected": {
+        "refCo2": "58",
+        "co2Tenths": "105",
+        "fullYearFormulaCents": "360000",
+        "fullYearNetCents": "360000",
+        "monthlyNetCents": "30000"
+      },
+      "derivation": [
+        "2026 diesel reference CO2 = 58 g/km; 5.5% + (108 - 58) * 0.1% = 10.5% (105 tenths)",
+        "raw = 40000.00 * 1.00 * (6/7) * 0.105 = 3600.00 EUR exact (360000 cents)",
+        "monthly = 360000 / 12 = 30000 cents (300.00 EUR)"
+      ]
+    },
+    {
+      "id": "BE-ATN-CAR-SPOT-5",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "be-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S2",
+        "LAW-SPEC Case 5"
+      ],
+      "input": {
+        "taxYear": "2026",
+        "catalogValue": "40000.00",
+        "fuelType": "diesel",
+        "co2GPerKm": "108",
+        "agePct": "82",
+        "ownContribMonthly": "0",
+        "daysAvailable": "365",
+        "marginalRatePct": "53.5",
+        "fakeHybrid": false
+      },
+      "expected": {
+        "agePctNum": "82",
+        "depreciatedCatalogCents": "3280000",
+        "co2Tenths": "105",
+        "fullYearNetCents": "295200",
+        "monthlyNetCents": "24600"
+      },
+      "derivation": [
+        "3 completed years -> 100% - 3 * 6% = 82% age factor",
+        "depreciated catalogue = 40000.00 * 0.82 = 32800.00 EUR",
+        "annual = 32800.00 * (6/7) * 0.105 = 2952.00 EUR exact (295200 cents)"
+      ]
+    },
+    {
+      "id": "BE-ATN-CAR-2025-EV-MIN",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "be-2025",
+      "evaluationDate": "2025-06-01",
+      "sourceRefs": [
+        "S1",
+        "WIB 92 Art. 36 §2 (2025 baseline)"
+      ],
+      "input": {
+        "taxYear": "2025",
+        "catalogValue": "40000.00",
+        "fuelType": "ev",
+        "co2GPerKm": "0",
+        "agePct": "100",
+        "ownContribMonthly": "0",
+        "daysAvailable": "365",
+        "marginalRatePct": "53.5",
+        "fakeHybrid": false
+      },
+      "expected": {
+        "minAnnualCents": "165000",
+        "fullYearMinApplied": true,
+        "fullYearNetCents": "165000",
+        "otherYear": "2026",
+        "otherFullYearNetCents": "169000",
+        "deltaVsOtherYearCents": "-4000",
+        "otherMinusCurrentCents": "4000"
+      },
+      "derivation": [
+        "raw = 137143 cents < 2025 minimum 165000 cents",
+        "annual VAA = 165000 cents; 2026 equivalent = 169000 cents (+4000 vs 2025)"
+      ]
+    },
+    {
+      "id": "BE-ATN-CAR-2025-PETROL-REF",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "be-2025",
+      "evaluationDate": "2025-06-01",
+      "sourceRefs": [
+        "S1",
+        "WIB 92 Art. 36 §2 (2025 petrol ref 71 g/km)"
+      ],
+      "input": {
+        "taxYear": "2025",
+        "catalogValue": "40000.00",
+        "fuelType": "petrol",
+        "co2GPerKm": "71",
+        "agePct": "100",
+        "ownContribMonthly": "0",
+        "daysAvailable": "365",
+        "marginalRatePct": "53.5",
+        "fakeHybrid": false
+      },
+      "expected": {
+        "refCo2": "71",
+        "co2Tenths": "55",
+        "fullYearNetCents": "188571"
+      },
+      "derivation": [
+        "2025 petrol reference = 71 g/km -> base 5.5% (55 tenths)",
+        "4000000 * 100 * 6 * 55 / 700000 = 188571 cents"
+      ]
+    },
+    {
+      "id": "BE-ATN-CAR-2025-DIESEL-REF",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "be-2025",
+      "evaluationDate": "2025-06-01",
+      "sourceRefs": [
+        "S1",
+        "WIB 92 Art. 36 §2 (2025 diesel ref 59 g/km)"
+      ],
+      "input": {
+        "taxYear": "2025",
+        "catalogValue": "40000.00",
+        "fuelType": "diesel",
+        "co2GPerKm": "59",
+        "agePct": "100",
+        "ownContribMonthly": "0",
+        "daysAvailable": "365",
+        "marginalRatePct": "53.5",
+        "fakeHybrid": false
+      },
+      "expected": {
+        "refCo2": "59",
+        "co2Tenths": "55",
+        "fullYearNetCents": "188571"
+      },
+      "derivation": [
+        "2025 diesel reference = 59 g/km -> base 5.5% (55 tenths)",
+        "4000000 * 100 * 6 * 55 / 700000 = 188571 cents"
+      ]
+    },
+    {
+      "id": "BE-ATN-CAR-CAP-18PCT",
+      "kind": "boundary",
+      "origin": "historical-regression",
+      "ruleVersion": "be-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S2",
+        "be-atn-car/tools/verify.mjs"
+      ],
+      "input": {
+        "taxYear": "2026",
+        "catalogValue": "50000.00",
+        "fuelType": "petrol",
+        "co2GPerKm": "260",
+        "agePct": "100",
+        "ownContribMonthly": "0",
+        "daysAvailable": "365",
+        "marginalRatePct": "53.5",
+        "fakeHybrid": false
+      },
+      "expected": {
+        "co2Tenths": "180",
+        "co2Clamped": "max",
+        "fullYearNetCents": "771429"
+      },
+      "derivation": [
+        "raw tenths = 55 + (260 - 70) = 245 -> clamped at 180 (18.0%)",
+        "5000000 * 100 * 6 * 180 / 700000 = 771428.5714... -> 771429 cents"
+      ]
+    },
+    {
+      "id": "BE-ATN-CAR-FAKE-HYBRID-ODD",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "be-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2",
+        "Art. 36 §2 WIB 92 fake-hybrid x2.5"
+      ],
+      "input": {
+        "taxYear": "2026",
+        "catalogValue": "40000.00",
+        "fuelType": "petrol",
+        "co2GPerKm": "41",
+        "agePct": "100",
+        "ownContribMonthly": "0",
+        "daysAvailable": "365",
+        "marginalRatePct": "53.5",
+        "fakeHybrid": true
+      },
+      "expected": {
+        "effectiveCo2": "103",
+        "co2Tenths": "88",
+        "fullYearNetCents": "301714"
+      },
+      "derivation": [
+        "fake-hybrid CO2 = round_half_up(41 * 5 / 2) = round_half_up(102.5) = 103 g/km",
+        "co2Tenths = 55 + (103 - 70) = 88 (8.8%)",
+        "4000000 * 100 * 6 * 88 / 700000 = 301714.2857... -> 301714 cents"
+      ]
+    },
+    {
+      "id": "BE-ATN-CAR-AGE-FLOOR-70",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "be-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S2"
+      ],
+      "input": {
+        "taxYear": "2026",
+        "catalogValue": "40000.00",
+        "fuelType": "diesel",
+        "co2GPerKm": "108",
+        "agePct": "70",
+        "ownContribMonthly": "0",
+        "daysAvailable": "365",
+        "marginalRatePct": "53.5",
+        "fakeHybrid": false
+      },
+      "expected": {
+        "agePctNum": "70",
+        "depreciatedCatalogCents": "2800000",
+        "fullYearNetCents": "252000"
+      },
+      "derivation": [
+        "5+ completed years -> 70% age floor",
+        "40000.00 * 0.70 * (6/7) * 0.105 = 2520.00 EUR exact (252000 cents)"
+      ]
+    },
+    {
+      "id": "BE-ATN-CAR-OWN-CONTRIB-CLAMP",
+      "kind": "boundary",
+      "origin": "historical-regression",
+      "ruleVersion": "be-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "be-atn-car/tools/verify.mjs"
+      ],
+      "input": {
+        "taxYear": "2026",
+        "catalogValue": "30000.00",
+        "fuelType": "ev",
+        "co2GPerKm": "0",
+        "agePct": "100",
+        "ownContribMonthly": "200.00",
+        "daysAvailable": "365",
+        "marginalRatePct": "53.5",
+        "fakeHybrid": false
+      },
+      "expected": {
+        "fullYearGrossCents": "169000",
+        "fullYearOwnContribCents": "240000",
+        "fullYearNetCents": "0",
+        "monthlyNetCents": "0"
+      },
+      "derivation": [
+        "gross = 169000 cents (2026 minimum)",
+        "annual own contribution = 200.00 * 12 = 2400.00 EUR (240000 cents)",
+        "net = max(0, 169000 - 240000) = 0 cents"
+      ]
+    },
+    {
+      "id": "BE-ATN-CAR-MARGINAL-ZERO",
+      "kind": "boundary",
+      "origin": "historical-regression",
+      "ruleVersion": "be-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "be-atn-car/tools/verify.mjs"
+      ],
+      "input": {
+        "taxYear": "2026",
+        "catalogValue": "49990.00",
+        "fuelType": "ev",
+        "co2GPerKm": "0",
+        "agePct": "100",
+        "ownContribMonthly": "0",
+        "daysAvailable": "365",
+        "marginalRatePct": "0",
+        "fakeHybrid": false
+      },
+      "expected": {
+        "fullYearNetCents": "171394",
+        "estAnnualTaxCents": "0",
+        "estMonthlyTaxCents": "0"
+      },
+      "derivation": [
+        "49990.00 * 1.00 * (6/7) * 0.04 = 1713.942857... -> 171394 cents",
+        "marginal rate 0% must remain 0 -> estAnnualTaxCents=0, estMonthlyTaxCents=0"
+      ]
+    },
+    {
+      "id": "BE-ATN-CAR-PRORATA-HALF",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "be-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "Art. 36 §2 WIB 92 calendar-day pro-rata"
+      ],
+      "input": {
+        "taxYear": "2026",
+        "catalogValue": "40000.00",
+        "fuelType": "diesel",
+        "co2GPerKm": "108",
+        "agePct": "100",
+        "ownContribMonthly": "0",
+        "daysAvailable": "182",
+        "marginalRatePct": "53.5",
+        "fakeHybrid": false
+      },
+      "expected": {
+        "isProRata": true,
+        "proRataMinCents": "84268",
+        "periodGrossCents": "179507",
+        "periodNetCents": "179507"
+      },
+      "derivation": [
+        "full-year formula = 360000 cents; 182/365 -> round_half_up(360000 * 182 / 365) = 179507 cents",
+        "pro-rata min = round_half_up(169000 * 182 / 365) = 84268 cents"
+      ]
+    },
+    {
+      "id": "BE-ATN-CAR-CATALOG-ZERO",
+      "kind": "boundary",
+      "origin": "historical-regression",
+      "ruleVersion": "be-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "BE-ATN-CAR-P1-001"
+      ],
+      "input": {
+        "taxYear": "2026",
+        "catalogValue": "0",
+        "fuelType": "ev",
+        "co2GPerKm": "0",
+        "agePct": "100",
+        "ownContribMonthly": "0",
+        "daysAvailable": "365",
+        "marginalRatePct": "53.5",
+        "fakeHybrid": false
+      },
+      "expected": {
+        "fullYearFormulaCents": "0",
+        "fullYearMinApplied": true,
+        "fullYearNetCents": "169000"
+      },
+      "derivation": [
+        "catalogValue = 0 EUR is valid lower bound; raw = 0 < 169000 -> legal floor 169000 cents"
+      ]
+    },
+    {
+      "id": "BE-ATN-CAR-CATALOG-MAX",
+      "kind": "boundary",
+      "origin": "historical-regression",
+      "ruleVersion": "be-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "BE-ATN-CAR-P1-001"
+      ],
+      "input": {
+        "taxYear": "2026",
+        "catalogValue": "1000000.00",
+        "fuelType": "ev",
+        "co2GPerKm": "0",
+        "agePct": "100",
+        "ownContribMonthly": "0",
+        "daysAvailable": "365",
+        "marginalRatePct": "53.5",
+        "fakeHybrid": false
+      },
+      "expected": {
+        "fullYearFormulaCents": "3428571",
+        "fullYearMinApplied": false,
+        "fullYearNetCents": "3428571"
+      },
+      "derivation": [
+        "catalogValue = 1,000,000.00 EUR is valid upper bound",
+        "100000000 * 100 * 6 * 40 / 700000 = 3428571.4285... -> 3428571 cents"
+      ]
+    },
+    {
+      "id": "BE-ATN-CAR-PHEV-FLOOR-4PCT",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "be-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2"
+      ],
+      "input": {
+        "taxYear": "2026",
+        "catalogValue": "56500.00",
+        "fuelType": "petrol",
+        "co2GPerKm": "19",
+        "agePct": "100",
+        "ownContribMonthly": "0",
+        "daysAvailable": "365",
+        "marginalRatePct": "53.5",
+        "fakeHybrid": false
+      },
+      "expected": {
+        "refCo2": "70",
+        "co2Tenths": "40",
+        "co2Clamped": "min",
+        "fullYearFormulaCents": "193714",
+        "fullYearMinApplied": false,
+        "fullYearNetCents": "193714",
+        "monthlyNetCents": "16143"
+      },
+      "derivation": [
+        "PHEV petrol 19 g/km vs 2026 ref 70 g/km: raw = 55 + (19 - 70) = 4 tenths",
+        "Clamped to statutory 4.0% minimum floor (40 tenths, co2Clamped='min')",
+        "5650000 * 100 * 6 * 40 / 700000 = 193714.2857... -> 193714 cents (1937.14 EUR)",
+        "monthly = round_half_up(193714 / 12) = 16143 cents"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "BE-ATN-CAR-AMOUNT-001: EUR catalogue value 0.00 to 1,000,000.00 (2 decimals, dot decimal, comma grouping)",
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "min": "0",
+      "max": "100000000",
+      "grouped": [
+        "49,990.00",
+        4999000
+      ],
+      "extra": [
+        [
+          "49990.5",
+          4999050
+        ],
+        [
+          "49990.555",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "1000000.01",
+          null
+        ],
+        [
+          "４００００",
+          4000000
+        ]
+      ]
+    },
+    "fields": {
+      "catalogField": {
+        "basis": "BE-ATN-CAR-P1-001: Out-of-range or invalid catalogue value retracts output and recovers cleanly",
+        "field": "catalogValue",
+        "outputId": "fullYearNetCents",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "40000",
+          169000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-0.01",
+            null
+          ],
+          [
+            "1000000.01",
+            null
+          ],
+          [
+            "1,23",
+            null
+          ],
+          [
+            "0",
+            169000
+          ],
+          [
+            "50000",
+            171429
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "co2RefBoundary2026": {
+        "basis": "BE-ATN-CAR-CO2-REF-2026: Petrol 2026 ref 70 g/km -> 54 / 55 / 56 tenths",
+        "field": "co2GPerKm",
+        "outputId": "co2Tenths",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "fuelType": "petrol",
+            "co2GPerKm": "69"
+          },
+          54
+        ],
+        "at": [
+          {
+            "fuelType": "petrol",
+            "co2GPerKm": "70"
+          },
+          55
+        ],
+        "after": [
+          {
+            "fuelType": "petrol",
+            "co2GPerKm": "71"
+          },
+          56
+        ]
+      },
+      "catalogMaxBoundary": {
+        "basis": "BE-ATN-CAR-P1-001: Catalogue value max €1,000,000.00 upper bound",
+        "field": "catalogValue",
+        "outputId": "fullYearNetCents",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "999999.99",
+          3428571
+        ],
+        "at": [
+          "1000000.00",
+          3428571
+        ],
+        "after": [
+          "1000000.01",
+          null
+        ]
+      }
+    }
+  }
+}

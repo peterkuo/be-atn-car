@@ -199,7 +199,18 @@ function setMobileTab(tab) {
 
 function checkCatalogue() {
   const input = el('catalogInput');
-  const ok = input.value !== '' && input.validity.valid;
+  const strict = input.value !== '' && input.validity.valid && evaluateAtnStrict({
+    taxYear: String(state.taxYear),
+    catalogValue: input.value,
+    fuelType: state.fuel,
+    co2GPerKm: String(state.fuel === 'ev' ? 0 : state.co2),
+    agePct: String(state.agePct),
+    ownContribMonthly: String(state.ownContribMonthlyEur),
+    daysAvailable: String(state.daysAvailable),
+    marginalRatePct: String(state.marginalRatePct),
+    fakeHybrid: Boolean(state.fakeHybrid)
+  }).actionsAllowed;
+  const ok = Boolean(strict);
   input.setAttribute('aria-invalid', String(!ok));
   el('catalogLimit').textContent = (ok ? '' : currentLang() === 'nl' ? 'Ongeldige prijs. ' : 'Invalid price. ') + '€ 0 – 1 000 000';
   document.body.classList.toggle('invalid-price', !ok);
@@ -315,7 +326,7 @@ function render() {
   }
   el('ddTotal').textContent = annualStr;
 
-  const deltaSign = res.deltaVsOtherYearCents > 0 ? '+' : res.deltaVsOtherYearCents < 0 ? '−' : '±';
+  const deltaSign = res.deltaVsOtherYearCents < 0 ? '+' : res.deltaVsOtherYearCents > 0 ? '−' : '±';
   const deltaAbs = formatEur(Math.abs(res.deltaVsOtherYearCents), lang);
   el('compareLine').textContent = formatMsg(t.compareLine, {
     otherYear: res.otherYear,
@@ -550,6 +561,7 @@ el('calcDateInput').onchange = () => {
 };
 
 el('shareBtn').onclick = async () => {
+  if (!checkCatalogue()) return;
   const t = messages[currentLang()];
   const payload = buildSharePayload();
   if (typeof navigator.share === 'function') {
@@ -567,6 +579,7 @@ el('shareBtn').onclick = async () => {
 };
 
 el('copyBtn').onclick = async () => {
+  if (!checkCatalogue()) return;
   const lang = currentLang();
   const t = messages[lang];
   const res = calculateAtn(state);
@@ -584,6 +597,7 @@ el('copyBtn').onclick = async () => {
 };
 
 el('printBtn').onclick = () => {
+  if (!checkCatalogue()) return;
   window.print();
 };
 
