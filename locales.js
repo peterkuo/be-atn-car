@@ -111,7 +111,8 @@ const messages = {
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
-    "updateFailed": "Update failed. Try again when online."
+    "updateFailed": "Update failed. Try again when online.",
+    "shareApp": "Share this app"
   },
   "nl": {
     "name": "Nederlands",
@@ -221,7 +222,8 @@ const messages = {
     "checking": "Controleren…",
     "latest": "Je hebt de nieuwste versie.",
     "updated": "Update opgeslagen. Wordt actief bij volgende opening.",
-    "updateFailed": "Update mislukt. Probeer later opnieuw."
+    "updateFailed": "Update mislukt. Probeer later opnieuw.",
+    "shareApp": "Deel deze app"
   }
 };
 
